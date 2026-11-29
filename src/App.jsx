@@ -46,6 +46,7 @@ import { PkBattles } from './pages/master/pk.jsx'
 import { Leaderboards } from './pages/master/leaderboards.jsx'
 import { LiveRequests, LuckyBox, BadgeManagement, LeaderboardFrame, ProfileFrame, Salary, Reports, SystemManagement } from './pages/master/platform.jsx'
 import { Withdrawals } from './pages/master/withdrawals.jsx'
+import { ForgotPassword, ResetPassword } from './pages/passwordReset.jsx'
 import { DiamondReset } from './pages/master/diamondReset.jsx'
 
 import {
@@ -97,6 +98,9 @@ export default function App() {
           <Route path="/" element={<RootRedirect />} />
           {/* the old generic /login now forwards to the default login (old links keep working) */}
           <Route path="/login" element={<Navigate to={DEFAULT_LOGIN_PATH} replace />} />
+          {/* password reset on Supabase's own recovery email: public pages, no sign-in needed (lib/passwordReset.js) */}
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/global-admin/login" element={<GlobalAdminLogin />} />
           <Route path="/country-admin/login" element={<CountryAdminLogin />} />
           <Route path="/sub-admin/login" element={<SubAdminLogin />} />

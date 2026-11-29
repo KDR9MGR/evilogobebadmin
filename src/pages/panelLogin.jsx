@@ -8,16 +8,18 @@
    The Agency panel keeps its own login page (/panel-agency/login) for agency
    accounts, and every login page links to all the others. */
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth.jsx'
 import { useSettings } from '../config/settings.jsx'
 import { landingPath } from '../components/guards.jsx'
 import { PANELS } from '../config/nav.js'
 import { Button } from '../components/ui.jsx'
 import { EnvironmentNotice } from '../components/EnvironmentSwitch.jsx'
+import { FORGOT_PATH } from '../lib/passwordReset.js'
 
 function PanelLoginPage({ panelKey, quickLinks = [] }) {
   const nav = useNavigate()
+  const [params] = useSearchParams()
   const { settings } = useSettings()
   const { signIn, isStaff, loading: authLoading, panel, staffRole } = useAuth()
   const [email, setEmail] = useState('')
@@ -70,6 +72,12 @@ function PanelLoginPage({ panelKey, quickLinks = [] }) {
             value={password} onChange={(e) => setPassword(e.target.value)}
             style={{ background: 'rgba(255,255,255,0.08)', borderColor: 'rgba(255,255,255,0.18)', color: '#fff' }}
           />
+          <div style={{ textAlign: 'right', marginTop: -6 }}>
+            <Link to={FORGOT_PATH} style={{ color: '#c4b5fd', fontSize: 12.5 }}>Forgot password?</Link>
+          </div>
+          {params.get('reset') === 'done' && !error && (
+            <div className="badge badge--success" style={{ width: '100%', justifyContent: 'flex-start', whiteSpace: 'normal' }}>Password changed. Sign in with your new password.</div>
+          )}
           {error && (
             <div className="badge badge--danger" style={{ width: '100%', justifyContent: 'flex-start' }}>{error}</div>
           )}
