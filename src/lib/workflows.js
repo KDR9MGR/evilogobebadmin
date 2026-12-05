@@ -251,7 +251,9 @@ export async function listActiveStreams() {
     .order('viewer_count', { ascending: false })
     .limit(200)
   const base = 'id, title, category, status, mode, is_pk, viewer_count, like_count, gift_coin_total, started_at, host:host_id(name, username, avatar_url)'
-  let res = await read(`${base}, rtc_provider`)
+  // rtc_server (sabalive migration 20261205100000) says which MS cloud server carries the live; read it when the column exists, then without it, then without rtc_provider either
+  let res = await read(`${base}, rtc_provider, rtc_server`)
+  if (res.error && missesColumn(res.error, 'rtc_server')) res = await read(`${base}, rtc_provider`)
   if (res.error && missesColumn(res.error, 'rtc_provider')) res = await read(base)
   const rows = unwrap(res)
   return rows.map((s) => {
@@ -268,6 +270,7 @@ export async function listActiveStreams() {
       isPk: !!s.is_pk,
       isAudio: s.mode === 'audio',
       provider: s.rtc_provider === 'livekit' ? 'livekit' : 'agora',
+      server: s.rtc_server === 'insanger' ? 'insanger' : 'livecore',
       viewers: s.viewer_count || 0,
       likes: s.like_count || 0,
       coins: s.gift_coin_total || 0,

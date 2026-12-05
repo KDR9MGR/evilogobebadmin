@@ -7,6 +7,7 @@ import { listActiveStreams, killStream } from '../lib/workflows.js'
 import { useAsyncData } from '../lib/useAsync.js'
 import { useAuth } from '../lib/auth.jsx'
 import { num } from '../data/util.js'
+import { serverBadge } from '../lib/livekitServer.js'
 
 /* Every stream that is live right now. Super Admin / Master (anyone with the
    `monitor_lives` capability) also get a Watch button that opens the room
@@ -64,6 +65,7 @@ export default function ActiveRoomsGrid({ pollMs = 20000 }) {
                   <span className="hstack" style={{ gap: 6 }}>
                     {room.isAudio && <Badge tone="info">Audio</Badge>}
                     {room.isPk && <Badge tone="warning">PK</Badge>}
+                    {serverBadge(room.server) && <Badge tone="info">{serverBadge(room.server)}</Badge>}
                   </span>
                 </div>
                 <div style={{ fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>{room.title}</div>

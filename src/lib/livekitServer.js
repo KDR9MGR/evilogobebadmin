@@ -1,0 +1,31 @@
+/* Which LiveKit SERVER the lives on MS cloud run on (owner, 2026-12-05: Agora / LiveCore / Insanger, a three-way switch; Insanger hidden and off for now).
+   The database decides (sabalive migration 20261205100000: live_streams.rtc_server, set when a live is made and never changed, and livekit_server_for_new()). Two true / false switches in
+   app_config.feature_flags drive it, and the app only reads true / false flags, so both are booleans:
+     insanger_allowed        the UNLOCK. Absent or false = Insanger is hidden: the panel shows nothing about it and the database can never choose it. Turned on by hand, on purpose, after the
+                             vendor has given us proper credentials (sabalive docs/INSANGER_SERVER.md).
+     insanger_for_new_lives  the choice. Shown in Release Settings only while the unlock is on. On = new MS cloud lives start on Insanger, off (default) = LiveCore. It only matters while
+                             "MS cloud for new lives" (rtc_livekit_new_lives) is on: off sends new lives to Agora, as before.
+   A live keeps the server it started on whatever these say. Pure rules here; the Release Settings page and the live list use them. */
+export const INSANGER_UNLOCK = 'insanger_allowed'
+export const INSANGER_CHOICE = 'insanger_for_new_lives'
+export const SERVER_LABEL = { livecore: 'LiveCore', insanger: 'Insanger' }
+
+const isObject = (flags) => !!flags && typeof flags === 'object'
+
+/* is Insanger unlocked at all (shown in the panel, selectable)? */
+export const insangerUnlocked = (flags) => isObject(flags) && flags[INSANGER_UNLOCK] === true
+
+/* do new MS cloud lives go to Insanger? Only when unlocked AND chosen, exactly as the database decides. */
+export const insangerChosen = (flags) => insangerUnlocked(flags) && flags[INSANGER_CHOICE] === true
+
+export const serverForNewLives = (flags) => (insangerChosen(flags) ? 'insanger' : 'livecore')
+
+/* the words for the page: where do the lives people start from now on go? */
+export function newLivesWords(flags) {
+  const msCloudOn = isObject(flags) && flags.rtc_livekit_new_lives === true
+  if (!msCloudOn) return 'New lives start on Agora.'
+  return `New lives start on MS cloud (${SERVER_LABEL[serverForNewLives(flags)]}).`
+}
+
+/* a live's server for display: only a live that is really on Insanger says so; everything else (NULL, LiveCore, Agora) is the plain default and shows nothing */
+export const serverBadge = (server) => (server === 'insanger' ? SERVER_LABEL.insanger : '')

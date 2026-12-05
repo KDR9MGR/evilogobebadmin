@@ -5,6 +5,7 @@ import { useSettings, BRAND_PRESETS, DEFAULT_SETTINGS } from '../../config/setti
 import { AsyncView } from '../_templates.jsx'
 import { useAsyncData } from '../../lib/useAsync.js'
 import { getAppConfig, updateAppConfig } from '../../lib/appConfig.js'
+import { INSANGER_CHOICE, insangerUnlocked, newLivesWords } from '../../lib/livekitServer.js'
 import Icon from '../../components/Icon.jsx'
 import { appPalette, TONES, TONE_LABELS, DEFAULT_TONE, parseTone } from '../../lib/appPalette.js'
 import { getLiveWarnings, saveLiveWarnings } from '../../lib/liveWarningApi.js'
@@ -412,6 +413,23 @@ function ReleaseSection() {
               </label>
             </div>
           ))}
+          {/* Which MS cloud SERVER new lives use. Hidden (nothing is drawn) until the unlock flag `insanger_allowed` is switched on by hand: see lib/livekitServer.js */}
+          {insangerUnlocked(flags) && (
+            <div className="toggle-row">
+              <div>
+                <div className="t-title">Insanger server for new MS cloud lives</div>
+                <div className="t-desc">
+                  On: the MS cloud lives people START from now on run on the Insanger server instead of LiveCore. Needs "MS cloud for new lives" on (off sends new lives to Agora). A live keeps the server it started on.
+                  Off (default): LiveCore. {newLivesWords(flags)}
+                </div>
+              </div>
+              <label className="toggle">
+                <input type="checkbox" disabled={!editable} checked={flags[INSANGER_CHOICE] === true}
+                  onChange={(e) => set('feature_flags', { ...flags, [INSANGER_CHOICE]: e.target.checked })} />
+                <span className="track" /><span className="thumb" />
+              </label>
+            </div>
+          )}
         </div>
         {problem && <div className="full" style={{ color: 'var(--danger)', fontSize: 12 }}>{problem}</div>}
         <div className="full hstack" style={{ justifyContent: 'flex-end', gap: 10 }}>
