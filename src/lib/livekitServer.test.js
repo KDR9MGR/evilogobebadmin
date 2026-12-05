@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { insangerUnlocked, insangerChosen, serverForNewLives, newLivesWords, serverBadge, INSANGER_UNLOCK, INSANGER_CHOICE } from './livekitServer.js'
+import { insangerUnlocked, insangerChosen, serverForNewLives, newLivesWords, serverBadge, mscLabel, INSANGER_UNLOCK, INSANGER_CHOICE } from './livekitServer.js'
 
 test('Insanger is hidden and off by default: no flags, empty flags and a missing object all mean locked', () => {
   for (const flags of [undefined, null, {}, { rtc_livekit_new_lives: true }, 'x', 7]) {
@@ -30,4 +30,10 @@ test('the sentence says where new lives go: Agora unless MS cloud is on, then Li
 test('a live shows a badge only when it is really on Insanger', () => {
   assert.equal(serverBadge('insanger'), 'Insanger')
   for (const s of ['livecore', null, undefined, '', 'agora']) assert.equal(serverBadge(s), '')
+})
+
+test('the Stream Test names the MS cloud server it measured; anything but insanger is LiveCore', () => {
+  assert.equal(mscLabel('insanger'), 'MS cloud (Insanger)')
+  assert.equal(mscLabel('livecore'), 'MS cloud (LiveCore)')
+  assert.equal(mscLabel(undefined), 'MS cloud (LiveCore)')
 })

@@ -29,3 +29,6 @@ export function newLivesWords(flags) {
 
 /* a live's server for display: only a live that is really on Insanger says so; everything else (NULL, LiveCore, Agora) is the plain default and shows nothing */
 export const serverBadge = (server) => (server === 'insanger' ? SERVER_LABEL.insanger : '')
+
+/* the Stream Test's name for the MS cloud side: says which server it measured */
+export const mscLabel = (server) => `MS cloud (${SERVER_LABEL[server === 'insanger' ? 'insanger' : 'livecore']})`

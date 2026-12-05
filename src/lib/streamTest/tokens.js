@@ -28,14 +28,20 @@ export async function fetchAgoraTokens(room) {
   return { sender: { appId: tx.appId, token: tx.token }, receiver: { appId: rx.appId, token: rx.token } }
 }
 
-export async function fetchLivekitTokens(room) {
+/* `server` ('livecore' | 'insanger') says which MS cloud server to test: livekit-token honours it only in a staff probe room (2026-12-05). Left out = LiveCore, as before. */
+export async function fetchLivekitTokens(room, server) {
   // two identities in one room: the function adds "~tx" / "~rx" to the account id in a probe room (livekit-token, probe.ts)
+  const extra = server ? { server } : {}
   const [tx, rx] = await Promise.all([
-    invoke('livekit-token', { channelName: room, role: 'publisher', identitySuffix: 'tx' }),
-    invoke('livekit-token', { channelName: room, role: 'subscriber', identitySuffix: 'rx' }),
+    invoke('livekit-token', { channelName: room, role: 'publisher', identitySuffix: 'tx', ...extra }),
+    invoke('livekit-token', { channelName: room, role: 'subscriber', identitySuffix: 'rx', ...extra }),
   ])
   if (!String(tx.identity || '').endsWith('~tx') || !String(rx.identity || '').endsWith('~rx')) {
     throw new Error('livekit-token on this project does not know probe rooms yet (it needs the updated function)')
+  }
+  // asked for a server and got another one: the function on this project does not know that server yet, so the numbers would describe the wrong one
+  if (server && (tx.server !== server || rx.server !== server)) {
+    throw new Error(`livekit-token answered from ${tx.server || 'an unknown server'} when ${server} was asked for (the function needs the update, or ${server} is not configured)`)
   }
   return { sender: { url: tx.url, token: tx.token }, receiver: { url: rx.url, token: rx.token } }
 }

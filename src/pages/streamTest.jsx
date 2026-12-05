@@ -7,6 +7,7 @@ import { ADAPTERS } from '../lib/streamTest/adapters.js'
 import { PRESETS } from '../lib/streamTest/media.js'
 import { runProbe } from '../lib/streamTest/runner.js'
 import { fetchAgoraTokens, fetchLivekitTokens, newProbeRoom } from '../lib/streamTest/tokens.js'
+import { mscLabel } from '../lib/livekitServer.js'
 import { METRICS, compareMetric, groupBatches, mergeRuns, rate, tally } from '../lib/streamTest/stats.js'
 import { RUNS_NOT_INSTALLED, deleteBatch, listRuns, saveRuns } from '../lib/streamTest/runsApi.js'
 
@@ -20,7 +21,7 @@ const PROVIDERS = [
   { id: 'agora', label: 'Agora', getTokens: fetchAgoraTokens },
   { id: 'livekit', label: 'MS cloud', getTokens: fetchLivekitTokens },
 ]
-const PROVIDER_LABEL = { agora: 'Agora', livekit: 'MS cloud' }
+const PROVIDER_LABEL = { agora: 'Agora', livekit: 'MS cloud' } // the MS cloud name is set from the server chosen on the page (see StreamTest)
 const TONE = { good: 'success', ok: 'warning', poor: 'danger' }
 const RATE_WORD = { good: 'Good', ok: 'OK', poor: 'Poor' }
 const PHASE_WORD = { tokens: 'getting a token', host: 'starting the host', viewer: 'joining as a viewer', measuring: 'measuring', closing: 'closing' }
@@ -50,6 +51,7 @@ export function StreamTest({ root = 'Platform' }) {
   const [durationS, setDurationS] = useState(30)
   const [rounds, setRounds] = useState(2)
   const [withAudio, setWithAudio] = useState(true)
+  const [mscServer, setMscServer] = useState('insanger')   // which MS cloud server the MS cloud side measures: 'livecore' | 'insanger' (2026-12-05)
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState(null)   // { round, rounds, provider, phase, elapsedMs, totalMs, frames }
   const [runs, setRuns] = useState([])             // finished runs of this session
@@ -64,6 +66,7 @@ export function StreamTest({ root = 'Platform' }) {
 
   useEffect(() => () => abortRef.current?.abort(), [])   // leaving the page stops a test
 
+  PROVIDER_LABEL.livekit = mscLabel(mscServer)
   const preset = PRESETS[presetId]
   const minutes = Math.round(rounds * 2 * ((durationS + 12) / 60) * 10) / 10   // participant-minutes per provider: host + viewer, the join time included
 
@@ -76,7 +79,8 @@ export function StreamTest({ root = 'Platform' }) {
     try {
       outer: for (let r = 1; r <= rounds; r++) {
         // A B, then B A: any drift in the network over the minutes lands on both providers alike
-        const order = r % 2 === 1 ? PROVIDERS : [...PROVIDERS].reverse()
+        const providers = [PROVIDERS[0], { ...PROVIDERS[1], getTokens: (room) => fetchLivekitTokens(room, mscServer) }]
+        const order = r % 2 === 1 ? providers : [...providers].reverse()
         for (const p of order) {
           if (ctl.signal.aborted) break outer
           const res = await runProbe({
@@ -106,7 +110,7 @@ export function StreamTest({ root = 'Platform' }) {
     setSaving(true); setSaveError('')
     try {
       const rows = runs.map((r) => ({
-        batch_id: batchId, provider: r.provider, label: label.trim(), network_type: net.type, user_agent: navigator.userAgent, duration_s: r.durationS, with_video: true, ok: r.ok, error: r.error,
+        batch_id: batchId, provider: r.provider, label: `${label.trim()}${label.trim() ? ' · ' : ''}${mscLabel(mscServer)}`, network_type: net.type, user_agent: navigator.userAgent, duration_s: r.durationS, with_video: true, ok: r.ok, error: r.error,
         metrics: { ...r.metrics, round: r.round, preset: presetId, with_audio: withAudio, warnings: r.warnings },
       }))
       await saveRuns(rows)
@@ -162,6 +166,13 @@ export function StreamTest({ root = 'Platform' }) {
               <label>Rounds (each round tests both)</label>
               <select className="select" value={rounds} onChange={(e) => setRounds(Number(e.target.value))} disabled={running}>
                 {[1, 2, 3].map((n) => <option key={n} value={n}>{n}{n === 1 ? ' round' : ' rounds'}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label>MS cloud server</label>
+              <select className="select" value={mscServer} onChange={(e) => setMscServer(e.target.value)} disabled={running}>
+                <option value="insanger">Insanger</option>
+                <option value="livecore">LiveCore</option>
               </select>
             </div>
             <div className="field">
