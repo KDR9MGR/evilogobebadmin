@@ -172,7 +172,6 @@ export function StreamTest({ root = 'Platform' }) {
               <label>MS cloud server</label>
               <select className="select" value={mscServer} onChange={(e) => setMscServer(e.target.value)} disabled={running}>
                 <option value="insanger">Insanger</option>
-                <option value="livecore">LiveCore</option>
               </select>
             </div>
             <div className="field">

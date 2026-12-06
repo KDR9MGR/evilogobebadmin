@@ -18,13 +18,14 @@ export const insangerUnlocked = (flags) => isObject(flags) && flags[INSANGER_UNL
 /* do new MS cloud lives go to Insanger? Only when unlocked AND chosen, exactly as the database decides. */
 export const insangerChosen = (flags) => insangerUnlocked(flags) && flags[INSANGER_CHOICE] === true
 
-export const serverForNewLives = (flags) => (insangerChosen(flags) ? 'insanger' : 'livecore')
+/* 2026-12-06 (owner: "take LiveCore out of the picture", sabalive migration 20261206120000): a new MS cloud live is ALWAYS on Insanger; the two flags above are no longer read by the database */
+export const serverForNewLives = () => 'insanger'
 
 /* the words for the page: where do the lives people start from now on go? */
 export function newLivesWords(flags) {
   const msCloudOn = isObject(flags) && flags.rtc_livekit_new_lives === true
   if (!msCloudOn) return 'New lives start on Agora.'
-  return `New lives start on MS cloud (${SERVER_LABEL[serverForNewLives(flags)]}).`
+  return `New lives start on MS cloud (${SERVER_LABEL[serverForNewLives()]}).`
 }
 
 /* a live's server for display: only a live that is really on Insanger says so; everything else (NULL, LiveCore, Agora) is the plain default and shows nothing */
