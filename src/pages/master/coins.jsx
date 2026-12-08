@@ -6,7 +6,7 @@ import DataTable from '../../components/DataTable.jsx'
 import EntityForm from '../../components/EntityForm.jsx'
 import { useAsyncData } from '../../lib/useAsync.js'
 import {
-  listGifts, createGift, updateGift, deleteGift,
+  listGifts, createGift, updateGift, deleteGift, setGiftPicture,
   listCoinPackages, createCoinPackage, updateCoinPackage, deleteCoinPackage,
   listWalletLedger, listGiftTransactions,
   createCoinGrant, listMyCoinHistory, pullBackCoinGrant, searchProfileOptions,
@@ -20,6 +20,9 @@ import {
 import { TransferCoinsPage, USER_KIND } from '../cascade.jsx'
 import UserPicker from '../../components/UserPicker.jsx'
 import MediaPreview from '../../components/MediaPreview.jsx'
+import MissingPictures from '../../components/MissingPictures.jsx'
+import { PICTURE_FIELD, PICTURE_FILL } from '../../lib/effectPictureUpload.js'
+import { lacksPicture } from '../../lib/effectPicture.js'
 import PullBackTransferDialog from '../../components/PullBackTransferDialog.jsx'
 import { useAuth } from '../../lib/auth.jsx'
 import { canPullBackTransfer } from '../../lib/pullBackRules.js'
@@ -46,7 +49,8 @@ export function GiftSettings() {
   const giftFields = [
     { name: 'name', label: 'Gift name', required: true },
     { name: 'icon_url', label: 'Icon / animation file', type: 'image', accept: UPLOAD_ACCEPT, full: true,
-      onUpload: (file) => uploadMedia('gift-assets', 'gifts', file), hint: 'SVGA, MP4, GIF, WebP or PNG' },
+      onUpload: (file) => uploadMedia('gift-assets', 'gifts', file), hint: 'SVGA, MP4, GIF, WebP or PNG', fills: PICTURE_FILL },
+    PICTURE_FIELD,
     { name: 'price_coins', label: 'Price (coins)', type: 'number', required: true, hint: 'Must be greater than 0' },
     { name: 'category', label: 'Category', type: 'select', options: CAT_OPTS, required: true },
     { name: 'status', label: 'Status', type: 'select', options: STATUS_OPTS },
@@ -62,6 +66,9 @@ export function GiftSettings() {
         crumbs={[...CRUMBS, 'Gift Settings']}
         actions={<Button variant="primary" icon="plus" onClick={() => setAdding(true)}>Add Gift</Button>}
       />
+      <MissingPictures
+        items={list.filter((g) => lacksPicture(g.iconUrl, g.pictureUrl)).map((g) => ({ id: g.id, name: g.name, url: g.iconUrl }))}
+        save={setGiftPicture} onDone={reload} />
       <AsyncView loading={loading} error={error} reload={reload}>
         {list.length > 0 && (
           <div className="gallery" style={{ marginBottom: 20 }}>
@@ -113,7 +120,7 @@ export function GiftSettings() {
         <EntityForm title={`Edit — ${editing.name}`} onClose={() => setEditing(null)} savedMessage="Gift updated"
           onSubmit={async (v) => { await updateGift(editing.id, v); reload() }}
           initial={{
-            name: editing.name, emoji: editing.emoji, icon_url: editing.iconUrl || '', price_coins: editing.price,
+            name: editing.name, emoji: editing.emoji, icon_url: editing.iconUrl || '', picture_url: editing.pictureUrl || '', price_coins: editing.price,
             category: editing.category.toLowerCase(), status: editing.status.toLowerCase(), has_effect: editing.hasEffect,
             play_speed: editing.playSpeed ?? '', sound_url: editing.soundUrl || '',
           }}

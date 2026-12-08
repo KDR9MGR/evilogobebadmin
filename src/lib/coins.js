@@ -6,6 +6,7 @@ import { checkSpeed } from './effectFields.js'
 import { fetchAllPages, profileOption, profileSearchFilter } from './profileSearch.js'
 import { exactUserIdFrom } from './staffScope.js'
 import { missesColumn } from './panelRules.js'
+import { savingPicture } from './effectPicture.js'
 
 const unwrap = ({ data, error }) => { if (error) throw error; return data }
 const titleCase = (s) => (s ? String(s).split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : s)
@@ -43,12 +44,14 @@ export async function searchProfileOptions(text) {
 
 /* ---------------------------------------------------------------- gifts */
 export async function listGifts() {
-  const rows = unwrap(await supabase.from('gifts')
-    .select('id, name, emoji, icon_url, price_coins, category, has_effect, status, sort_order, play_speed, sound_url')
-    .order('sort_order').order('price_coins'))
-  return rows.map((g) => ({
+  const columns = 'id, name, emoji, icon_url, price_coins, category, has_effect, status, sort_order, play_speed, sound_url'
+  const read = (cols) => supabase.from('gifts').select(cols).order('sort_order').order('price_coins')
+  let res = await read(`${columns}, picture_url`)
+  if (res.error && missesColumn(res.error, 'picture_url')) res = await read(columns)
+  return unwrap(res).map((g) => ({
     id: g.id, idShort: shortId(g.id),
     name: g.name, emoji: g.emoji, iconUrl: g.icon_url,
+    pictureUrl: g.picture_url, // undefined on a database without the column
     playSpeed: g.play_speed == null ? null : Number(g.play_speed), soundUrl: g.sound_url,
     price: g.price_coins,
     category: titleCase(g.category),
@@ -58,14 +61,15 @@ export async function listGifts() {
 }
 export async function createGift(v) {
   const play_speed = checkSpeed(v.play_speed)
-  return unwrap(await supabase.from('gifts').insert({
+  return unwrap(await savingPicture({
     name: v.name, emoji: v.emoji || '🎁', icon_url: v.icon_url || null,
     play_speed, sound_url: v.sound_url || null,
     price_coins: num(v.price_coins),
     category: (v.category || 'basic').toLowerCase(),
     has_effect: !!v.has_effect,
     status: (v.status || 'active').toLowerCase(),
-  }).select().single())
+    ...(v.picture_url ? { picture_url: v.picture_url } : {}),
+  }, (row) => supabase.from('gifts').insert(row).select().single()))
 }
 export async function updateGift(id, v) {
   const p = lc({ name: v.name, emoji: v.emoji, category: v.category, status: v.status }, ['category', 'status'])
@@ -74,7 +78,11 @@ export async function updateGift(id, v) {
   if (v.sound_url !== undefined) p.sound_url = v.sound_url || null
   if (v.price_coins != null) p.price_coins = num(v.price_coins)
   if (v.has_effect != null) p.has_effect = !!v.has_effect
-  return unwrap(await supabase.from('gifts').update(p).eq('id', id).select().single())
+  if (v.picture_url !== undefined) p.picture_url = v.picture_url || null
+  return unwrap(await savingPicture(p, (patch) => supabase.from('gifts').update(patch).eq('id', id).select().single()))
+}
+export async function setGiftPicture(id, pictureUrl) {
+  return unwrap(await supabase.from('gifts').update({ picture_url: pictureUrl }).eq('id', id).select('id').single())
 }
 export async function deleteGift(id) { const { error } = await supabase.from('gifts').delete().eq('id', id); if (error) throw error }
 

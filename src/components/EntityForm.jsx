@@ -9,21 +9,34 @@ import UserPicker from './UserPicker.jsx'
    url, then stores the returned URL as the field's value (same as any other
    field). Shows an image/video preview once a value exists; f.accept sets the
    file picker filter (defaults to plain images). */
-function ImageUploadField({ value, onChange, onUpload, accept = 'image/*', clearable = false }) {
-  const [busy, setBusy] = useState(false)
+function ImageUploadField({ value, onChange, onUpload, fills, onFill, onBusy, accept = 'image/*', clearable = false, fit = 'cover' }) {
+  const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const pick = async (e) => {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    setBusy(true)
+    setBusy('Uploading…')
     setError('')
+    onBusy?.(1)
     try {
-      onChange(await onUpload(file))
+      const url = await onUpload(file)
+      onChange(url)
+      if (fills) {
+        // another field is worked out from this file (a gift's still picture): never leave the old file's value behind
+        setBusy(fills.label)
+        onFill(fills.field, '')
+        try {
+          onFill(fills.field, await fills.make(file, url))
+        } catch (err) {
+          setError(`${fills.failed} ${err?.message || ''}`.trim())
+        }
+      }
     } catch (err) {
       setError(err?.message || 'Upload failed')
     } finally {
-      setBusy(false)
+      setBusy('')
+      onBusy?.(-1)
     }
   }
   const kind = mediaKind(value)
@@ -33,7 +46,7 @@ function ImageUploadField({ value, onChange, onUpload, accept = 'image/*', clear
         <video src={value} autoPlay loop muted playsInline style={{ width: '100%', maxHeight: 140, objectFit: 'cover', borderRadius: 8 }} />
       )}
       {value && kind === 'image' && (
-        <img src={value} alt="" style={{ width: '100%', maxHeight: 140, objectFit: 'cover', borderRadius: 8 }} />
+        <img src={value} alt="" style={{ width: '100%', maxHeight: 140, objectFit: fit, borderRadius: 8 }} />
       )}
       {value && kind === 'svg' && (
         <div style={{ display: 'grid', placeItems: 'center', background: 'var(--surface-2, #0001)', borderRadius: 8, padding: 8 }}>
@@ -52,8 +65,8 @@ function ImageUploadField({ value, onChange, onUpload, accept = 'image/*', clear
         <div className="muted" style={{ fontSize: 12.5 }}>File uploaded (no in-browser preview for this format).</div>
       )}
       <label className="btn" style={{ cursor: busy ? 'default' : 'pointer', textAlign: 'center' }}>
-        {busy ? 'Uploading…' : value ? 'Replace file' : 'Upload file'}
-        <input type="file" accept={accept} onChange={pick} disabled={busy} style={{ display: 'none' }} />
+        {busy || (value ? 'Replace file' : 'Upload file')}
+        <input type="file" accept={accept} onChange={pick} disabled={!!busy} style={{ display: 'none' }} />
       </label>
       {value && clearable && !busy && (
         <button type="button" className="btn" onClick={() => onChange('')}>Remove file</button>
@@ -68,7 +81,9 @@ function ImageUploadField({ value, onChange, onUpload, accept = 'image/*', clear
    type: 'picker' is a type-to-search list (UserPicker): give it `options` ({ value, label, search }) or `onSearch` (async (text) => options) to search the
    database as you type (a stable function, defined outside the component); the stored value is the picked option's `value`.
    type: 'image' needs onUpload: (file) => Promise<url> (it also carries sounds: pass an audio `accept`;
-   `clearable` adds a "Remove file" button). step / min / max are for number fields.
+   `clearable` adds a "Remove file" button). step / min / max are for number fields; `fit: 'contain'` shows a picture whole.
+   An image field may carry `fills: { field, label, failed, make(file, url) }`: after the upload, `field` is set to what `make` returns
+   (Save stays off until then). `label` shows while it works, `failed` if it can't.
    onSubmit(values): optional async persister. If given, its result drives success/error;
    without it the form just toasts (used by screens still on mock data). */
 export default function EntityForm({ title, fields, initial = {}, onClose, onSubmit, onChange, submitLabel = 'Save', savedMessage }) {
@@ -78,6 +93,7 @@ export default function EntityForm({ title, fields, initial = {}, onClose, onSub
     return v
   })
   const [busy, setBusy] = useState(false)
+  const [uploading, setUploading] = useState(0)
   const [error, setError] = useState('')
   const toast = useToast()
   const set = (n, val) => { setValues((s) => ({ ...s, [n]: val })); onChange?.(n, val) }
@@ -109,8 +125,8 @@ export default function EntityForm({ title, fields, initial = {}, onClose, onSub
       onClose={onClose}
       footer={<>
         <Button onClick={onClose} disabled={busy}>Cancel</Button>
-        <Button variant="primary" icon={busy ? 'refresh' : 'check'} onClick={submit} disabled={busy}>
-          {busy ? 'Saving…' : submitLabel}
+        <Button variant="primary" icon={busy || uploading ? 'refresh' : 'check'} onClick={submit} disabled={busy || uploading > 0}>
+          {busy ? 'Saving…' : uploading > 0 ? 'Please wait…' : submitLabel}
         </Button>
       </>}
     >
@@ -129,7 +145,8 @@ export default function EntityForm({ title, fields, initial = {}, onClose, onSub
               <label>{f.label} {f.required && <span className="req">*</span>}</label>
             )}
             {f.type === 'image' ? (
-              <ImageUploadField value={values[f.name]} onChange={(url) => set(f.name, url)} onUpload={f.onUpload} accept={f.accept} clearable={f.clearable} />
+              <ImageUploadField value={values[f.name]} onChange={(url) => set(f.name, url)} onUpload={f.onUpload} accept={f.accept} clearable={f.clearable} fit={f.fit}
+                fills={f.fills} onFill={set} onBusy={(step) => setUploading((n) => n + step)} />
             ) : f.type === 'picker' ? (
               <UserPicker options={f.options || []} onSearch={f.onSearch} value={values[f.name]} onChange={(v) => set(f.name, v)} placeholder={f.placeholder} limit={f.limit} />
             ) : f.type === 'select' ? (

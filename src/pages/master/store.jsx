@@ -5,6 +5,8 @@ import { statusCol, numCol } from '../../components/cells.jsx'
 import DataTable from '../../components/DataTable.jsx'
 import EntityForm from '../../components/EntityForm.jsx'
 import MediaPreview from '../../components/MediaPreview.jsx'
+import MissingPictures from '../../components/MissingPictures.jsx'
+import { PICTURE_FIELD, PICTURE_FILL } from '../../lib/effectPictureUpload.js'
 import { useAsyncData } from '../../lib/useAsync.js'
 import { useAuth } from '../../lib/auth.jsx'
 import { isMasterRole, priceLabel } from '../../lib/panelRules.js'
@@ -13,6 +15,7 @@ import { SPEED_FIELD, soundField, speedLabel } from '../../lib/effectFields.js'
 import {
   STORE_CATEGORIES, STORE_STATUSES,
   listStoreItems, createStoreItem, updateStoreItem, deleteStoreItem, countOwners,
+  listItemsLackingPictures, setStorePicture,
 } from '../../lib/store.js'
 import {
   EMOJI_KINDS, listLiveEmojis, createLiveEmoji, updateLiveEmoji, setLiveEmojiStatus, deleteLiveEmoji,
@@ -35,13 +38,16 @@ export function StoreItems({ category }) {
   const [busy, setBusy] = useState(false)
   const list = rows || []
 
-  // entry effects and vehicles are played on screen for the whole room: they get a speed and a sound
+  // entry effects and vehicles are played on screen for the whole room: they get a speed, a sound and a still picture
   const playsOnScreen = category === 'entry_effect' || category === 'vehicle'
+  const lacking = useAsyncData(() => (playsOnScreen ? listItemsLackingPictures(category) : []), [category, rows])
   const fields = [
     { name: 'name', label: `${meta.singular} name`, required: true },
     { name: 'asset_url', label: 'Artwork / animation file', type: 'image', accept: UPLOAD_ACCEPT, full: true,
-      onUpload: (file) => uploadMedia('gift-assets', `store/${category}`, file), hint: UPLOAD_HINT },
+      onUpload: (file) => uploadMedia('gift-assets', `store/${category}`, file), hint: UPLOAD_HINT,
+      ...(playsOnScreen ? { fills: PICTURE_FILL } : {}) },
     ...(playsOnScreen ? [
+      PICTURE_FIELD,
       SPEED_FIELD,
       soundField((file) => uploadMedia('gift-assets', `store-sounds/${category}`, file), AUDIO_ACCEPT, AUDIO_HINT),
     ] : []),
@@ -70,6 +76,7 @@ export function StoreItems({ category }) {
       <PageHeader title={`Store — ${meta.label}`} crumbs={['Home', 'Store', meta.label]}
         actions={<Button variant="primary" icon="plus" onClick={() => setAdding(true)}>Add {meta.singular}</Button>} />
       <Card className="mb-16"><div className="card__body" style={{ fontSize: 12.5, color: 'var(--text-soft)' }}>{meta.blurb}</div></Card>
+      <MissingPictures items={lacking.data || []} save={setStorePicture} onDone={reload} />
       <AsyncView loading={loading} error={error} reload={reload}>
         {list.length > 0 && (
           <div className="gallery" style={{ marginBottom: 20 }}>
@@ -126,6 +133,7 @@ export function StoreItems({ category }) {
           onSubmit={async (v) => { await updateStoreItem(editing.id, v); reload() }}
           initial={{
             name: editing.name, emoji: editing.emoji, asset_url: editing.assetUrl || '', price_coins: editing.price,
+            ...(playsOnScreen ? { picture_url: editing.pictureUrl || '' } : {}),
             duration_days: editing.days, sort_order: editing.sort, status: editing.status.toLowerCase(),
             play_speed: editing.playSpeed ?? '', sound_url: editing.soundUrl || '',
             ...(canLock ? { locked: editing.locked } : {}),

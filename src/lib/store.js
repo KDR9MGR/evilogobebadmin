@@ -2,6 +2,7 @@ import { supabase } from './supabase.js'
 import { shortId } from './admin.js'
 import { checkSpeed } from './effectFields.js'
 import { parsePrice, missesColumn } from './panelRules.js'
+import { savingPicture, lacksPicture } from './effectPicture.js'
 
 const unwrap = ({ data, error }) => { if (error) throw error; return data }
 const num = (v) => (v === '' || v == null ? undefined : Number(v))
@@ -41,6 +42,7 @@ const row = (r) => ({
   name: r.name,
   emoji: r.emoji,
   assetUrl: r.asset_url,
+  pictureUrl: r.picture_url, // undefined on a database without the column
   playSpeed: r.play_speed == null ? null : Number(r.play_speed),
   soundUrl: r.sound_url,
   price: r.price_coins,
@@ -56,9 +58,25 @@ const STORE_COLUMNS = 'id, category, name, emoji, asset_url, price_coins, durati
 export async function listStoreItems(category) {
   // items made from a VIP benefit's own picture (status 'vip_only', sabalive migration 20261114120000) are managed by their VIP product, not here
   const read = (cols) => supabase.from('store_items').select(cols).eq('category', category).neq('status', 'vip_only').order('sort_order').order('price_coins')
-  let res = await read(`${STORE_COLUMNS}, locked`)
-  if (res.error && missesColumn(res.error, 'locked')) res = await read(STORE_COLUMNS)
+  let extra = ['locked', 'picture_url']
+  let res = await read([STORE_COLUMNS, ...extra].join(', '))
+  // either column may be missing on an older database: drop the one it names and read again
+  while (res.error && extra.some((c) => missesColumn(res.error, c))) {
+    extra = extra.filter((c) => !missesColumn(res.error, c))
+    res = await read([STORE_COLUMNS, ...extra].join(', '))
+  }
   return unwrap(res).map(row)
+}
+
+/* Entry effects / vehicles with an animation and no still picture, the hidden VIP ones included (they have no other place to get one). */
+export async function listItemsLackingPictures(category) {
+  const res = await supabase.from('store_items').select('id, name, asset_url, picture_url').eq('category', category).is('picture_url', null)
+  if (res.error && missesColumn(res.error, 'picture_url')) return []
+  return unwrap(res).filter((r) => lacksPicture(r.asset_url, r.picture_url)).map((r) => ({ id: r.id, name: r.name, url: r.asset_url }))
+}
+
+export async function setStorePicture(id, pictureUrl) {
+  return unwrap(await supabase.from('store_items').update({ picture_url: pictureUrl }).eq('id', id).select('id').single())
 }
 
 /* A price of 0 (or an empty box) makes the item free, like a Lucky ID (migration 20261031100000). */
@@ -72,7 +90,7 @@ const validate = (v) => {
 export async function createStoreItem(category, v) {
   validate(v)
   const play_speed = checkSpeed(v.play_speed)
-  return unwrap(await supabase.from('store_items').insert({
+  return unwrap(await savingPicture({
     category,
     play_speed,
     sound_url: v.sound_url || null,
@@ -84,7 +102,8 @@ export async function createStoreItem(category, v) {
     status: (v.status || 'active').toLowerCase(),
     sort_order: num(v.sort_order) ?? 0,
     ...(v.locked === true ? { locked: true } : {}),
-  }).select().single())
+    ...(v.picture_url ? { picture_url: v.picture_url } : {}),
+  }, (item) => supabase.from('store_items').insert(item).select().single()))
 }
 
 export async function updateStoreItem(id, v) {
@@ -92,6 +111,7 @@ export async function updateStoreItem(id, v) {
   if (v.name !== undefined) patch.name = String(v.name).trim()
   if (v.emoji !== undefined) patch.emoji = String(v.emoji).trim() || '🎁'
   if (v.asset_url !== undefined) patch.asset_url = v.asset_url || null
+  if (v.picture_url !== undefined) patch.picture_url = v.picture_url || null
   if (v.play_speed !== undefined) patch.play_speed = checkSpeed(v.play_speed)
   if (v.sound_url !== undefined) patch.sound_url = v.sound_url || null
   if (v.price_coins !== undefined) patch.price_coins = parsePrice(v.price_coins)
@@ -101,7 +121,7 @@ export async function updateStoreItem(id, v) {
   if (v.sort_order !== undefined) patch.sort_order = num(v.sort_order) ?? 0
   if (patch.name === '') throw new Error('Name is required')
   if (patch.duration_days !== undefined && !(patch.duration_days > 0)) throw new Error('Duration must be at least 1 day')
-  return unwrap(await supabase.from('store_items').update(patch).eq('id', id).select().single())
+  return unwrap(await savingPicture(patch, (p) => supabase.from('store_items').update(p).eq('id', id).select().single()))
 }
 
 /* Deleting also takes the item out of every user's Bag (user_items cascades) —
