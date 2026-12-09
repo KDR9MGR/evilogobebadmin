@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PageHeader, Card, Button, Badge, ConfirmDialog, PillTabs, useToast } from '../../components/ui.jsx'
 import Icon from '../../components/Icon.jsx'
 import UserPicker from '../../components/UserPicker.jsx'
+import OfficialRoomCard from '../../components/OfficialRoomCard.jsx'
 import DataTable from '../../components/DataTable.jsx'
 import { searchProfileOptions } from '../../lib/coins.js'
 import { num } from '../../data/util.js'
@@ -16,7 +17,8 @@ import { checkLiveForm, featuredFirst, rankLabel, sinceLabel, liveErrorText, med
       gifts in it like any other live (the database row is made by admin_start_live; the panel sends the picture with a publisher token from the `staff-live-token` function).
       It is the HOST's live: the host's followers get the usual "is live" notice, gifts go to the host account and its live hours count. Keep this page open while on air: closing it ends the live.
    2. "Lives right now": every running live, with Feature / Move / Remove. Featured lives come first in the app's list (rank 1 at the very top), then the rest by viewers.
-      Featuring: apps with the featured order list those lives first; older apps are shown a lifted viewer number so they list them first too (database migration 20261130110000). */
+      Featuring: apps with the featured order list those lives first; older apps are shown a lifted viewer number so they list them first too (database migration 20261130110000).
+   3. "Official audio room (open 24/7)" (components/OfficialRoomCard.jsx, database migration 20261208150000): a room nobody has to broadcast, with admins chosen here. */
 
 const hostLabels = new Map()   // account id -> "Name (@username) · ID 100123", filled by the search below so the page can name who goes live
 async function searchHosts(text) {
@@ -34,6 +36,7 @@ export function GoLive({ root = 'Platform' }) {
     <>
       <PageHeader title="Go Live" crumbs={['Home', root, 'Go Live']} />
       <StartLiveCard />
+      <OfficialRoomCard />
       <RunningLives />
     </>
   )
