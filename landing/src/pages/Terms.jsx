@@ -3,13 +3,13 @@ import LegalLayout from '../components/legal/LegalLayout.jsx'
 import { SITE, ownershipLine } from '../lib/site.js'
 
 export default function Terms() {
-  useSeo({ title: 'Terms of Service', description: 'The terms that govern your use of Saba Live.', path: '/terms' })
+  useSeo({ title: 'Terms of Service', description: 'The terms that govern your use of BEBOGO LIVE.', path: '/terms' })
 
   return (
     <LegalLayout title="Terms of Service" updated="14 November 2026">
       <p>
-        These Terms of Service ("Terms") govern your use of the Saba Live app and this website. By creating an
-        account or using Saba Live, you agree to these Terms.
+        These Terms of Service ("Terms") govern your use of the BEBOGO LIVE app and this website. By creating an
+        account or using BEBOGO LIVE, you agree to these Terms.
       </p>
 
       {ownershipLine() && (
@@ -23,7 +23,7 @@ export default function Terms() {
         <h2 className="text-lg font-semibold text-white">Eligibility</h2>
         <p className="mt-3">
           You must be old enough to lawfully use a social live-streaming and virtual-gifting app in your country to
-          use Saba Live, and to provide accurate information when creating an account.
+          use BEBOGO LIVE, and to provide accurate information when creating an account.
         </p>
       </section>
 
@@ -47,7 +47,7 @@ export default function Terms() {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold text-white">Hosting on Saba Live</h2>
+        <h2 className="text-lg font-semibold text-white">Hosting on BEBOGO LIVE</h2>
         <p className="mt-3">
           Going live requires identity (KYC) verification and, for most hosts, an access code issued by an agency.
           We may decline, suspend or revoke host access at our discretion — including where a host violates these
@@ -57,7 +57,7 @@ export default function Terms() {
 
       <section>
         <h2 className="text-lg font-semibold text-white">Acceptable use</h2>
-        <p className="mt-3">You agree not to use Saba Live to:</p>
+        <p className="mt-3">You agree not to use BEBOGO LIVE to:</p>
         <ul className="mt-3 flex flex-col gap-2 list-disc pl-5">
           <li>Harass, threaten or exploit any other user;</li>
           <li>Post or stream content that is illegal, sexually exploitative, or violates the rights of others;</li>
@@ -69,7 +69,7 @@ export default function Terms() {
       <section>
         <h2 className="text-lg font-semibold text-white">Content</h2>
         <p className="mt-3">
-          You retain ownership of content you create on Saba Live, but you grant us the rights needed to host,
+          You retain ownership of content you create on BEBOGO LIVE, but you grant us the rights needed to host,
           transmit and display it as part of operating the platform — for example, showing your live stream to
           other users in real time.
         </p>
@@ -78,7 +78,7 @@ export default function Terms() {
       <section>
         <h2 className="text-lg font-semibold text-white">Disclaimers & liability</h2>
         <p className="mt-3">
-          Saba Live is provided "as is." We do our best to keep the platform safe and reliable, but we don't
+          BEBOGO LIVE is provided "as is." We do our best to keep the platform safe and reliable, but we don't
           guarantee uninterrupted availability, and we are not liable for losses arising from content or conduct of
           other users, to the maximum extent permitted by law.
         </p>
@@ -87,7 +87,7 @@ export default function Terms() {
       <section>
         <h2 className="text-lg font-semibold text-white">Changes to these Terms</h2>
         <p className="mt-3">
-          We may update these Terms from time to time. Continuing to use Saba Live after an update means you accept
+          We may update these Terms from time to time. Continuing to use BEBOGO LIVE after an update means you accept
           the revised Terms.
         </p>
       </section>

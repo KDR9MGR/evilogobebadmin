@@ -14,7 +14,7 @@ const AUDIENCE = [
 export default function About() {
   useSeo({
     title: 'About',
-    description: 'What Saba Live is, who it is built for, and how the platform approaches safety and trust.',
+    description: 'What BEBOGO LIVE is, who it is built for, and how the platform approaches safety and trust.',
     path: '/about',
   })
 
@@ -23,9 +23,9 @@ export default function About() {
       <section className="bg-hero-glow py-20 sm:py-28">
         <Container className="max-w-3xl text-center">
           <SectionHeading
-            eyebrow="About Saba Live"
+            eyebrow="About BEBOGO LIVE"
             title="A live-streaming platform built around real connection"
-            sub="Saba Live brings live video, voice chat and virtual gifting together in one app — for watching, hosting, and everything in between."
+            sub="BEBOGO LIVE brings live video, voice chat and virtual gifting together in one app — for watching, hosting, and everything in between."
           />
         </Container>
       </section>
@@ -34,7 +34,7 @@ export default function About() {
         <Container className="max-w-3xl">
           <h2 className="text-2xl font-bold text-white">What we're building</h2>
           <p className="mt-4 text-base leading-relaxed text-ink-secondary">
-            Most video apps are a one-way broadcast — Saba Live is built to be a conversation. A live room is
+            Most video apps are a one-way broadcast — BEBOGO LIVE is built to be a conversation. A live room is
             public and interactive: hosts stream, guests take a seat and talk, and viewers chat and send gifts in
             real time. On top of that sits a real gifting economy — Coins, Gifts and Diamonds — that turns audience
             support into something hosts can actually withdraw.

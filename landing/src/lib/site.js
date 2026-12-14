@@ -2,18 +2,18 @@
    business facts (see README for what still needs to be filled in). */
 
 export const SITE = {
-  name: 'Saba Live',
+  name: 'BEBOGO LIVE',
   domain: 'sabalive.in',
   url: 'https://sabalive.in',
   adminUrl: 'https://admin.sabalive.in',
   tagline: 'Go live. Connect in real time. Get rewarded.',
   description:
-    'Saba Live is a social live-streaming platform for real-time voice & video chat, live rooms and virtual gifting.',
+    'BEBOGO LIVE is a social live-streaming platform for real-time voice & video chat, live rooms and virtual gifting.',
   // Confirmed from the app's own settings screen (lib/features/profile/settings_screen.dart).
   supportEmail: 'sabalive35@gmail.com',
 }
 
-// Who owns and who runs Saba Live. Real names only: a value left null is simply not written
+// Who owns and who runs BEBOGO LIVE. Real names only: a value left null is simply not written
 // (the line is built by ownershipLine below and shown in the footer, About, Terms and Privacy).
 //   owner    = the person or company the product, name and brand belong to (the App Store seller).
 //   operator = the LEGAL name of the business that runs it in India; null until the owner gives it.
@@ -24,7 +24,7 @@ export const OWNERSHIP = {
   operatorCountry: 'India',
 }
 
-/** "Saba Live is owned by X, United Kingdom, and operated in India by Y." Empty when no owner is set. */
+/** "BEBOGO LIVE is owned by X, United Kingdom, and operated in India by Y." Empty when no owner is set. */
 export function ownershipLine(o = OWNERSHIP, name = SITE.name) {
   if (!o || !o.owner) return ''
   const owned = `${name} is owned by ${o.owner}${o.ownerCountry ? `, ${o.ownerCountry}` : ''}`

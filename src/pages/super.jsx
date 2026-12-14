@@ -223,7 +223,7 @@ export function StaffAccountsPage({ roles, grantRoleOpts, title, crumbLabel, int
           danger
           busy={busy}
           confirmLabel="Revoke"
-          message={`${revoking.name} (@${revoking.username}) will lose the "${revoking.role}" role and all admin access. Their Saba Live account is not deleted.`}
+          message={`${revoking.name} (@${revoking.username}) will lose the "${revoking.role}" role and all admin access. Their BEBOGO LIVE account is not deleted.`}
           onConfirm={doRevoke}
           onClose={() => setRevoking(null)}
         />
@@ -290,7 +290,7 @@ export function StaffPanels() {
       addLabel="Add Master"
       allowGrant={false}
       canChangeRole={(r) => r.roleRaw === 'admin'}
-      intro="Every staff login across all panels. As Super Admin you can see them all, set per-account permissions and revoke any account (their Saba Live user account stays). You can create or change only Master accounts — a Master creates everything below."
+      intro="Every staff login across all panels. As Super Admin you can see them all, set per-account permissions and revoke any account (their BEBOGO LIVE user account stays). You can create or change only Master accounts — a Master creates everything below."
       summary={(rows) => (
         <div className="hstack mb-16" style={{ gap: 8, flexWrap: 'wrap' }}>
           {PANEL_ORDER.map((k) => (

@@ -11,7 +11,7 @@ import {
 } from '../lib/ghosts.js'
 
 /* Super Admin → Monitoring → Ghost IDs.
-   A ghost ID is an account that signs in to the Sabalive app like anyone else and
+   A ghost ID is an account that signs in to the BEBOGO LIVE app like anyone else and
    can sit in any live room — but nobody can find it (it is hidden from search,
    profiles, follower lists and every viewer list), the room is never told it
    arrived, and it can only watch (no chat, gifts, likes, follows or seats). */
@@ -22,7 +22,7 @@ function Credentials({ result, title, onClose }) {
   return (
     <Modal title={title} onClose={onClose} footer={<Button variant="primary" onClick={onClose}>Done</Button>}>
       <p className="muted" style={{ fontSize: 13, marginBottom: 14 }}>
-        Sign in on the Sabalive app with <b>Email</b> and this password. {result.temp_password
+        Sign in on the BEBOGO LIVE app with <b>Email</b> and this password. {result.temp_password
           ? 'The password is shown only now — copy it before closing.'
           : 'It uses the password you entered.'}
       </p>

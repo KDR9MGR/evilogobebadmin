@@ -30,7 +30,7 @@ export default function Benefits() {
         <SectionHeading
           eyebrow="Why it works"
           title="Built around outcomes, not just features"
-          sub="What Saba Live actually changes for the three people using it."
+          sub="What BEBOGO LIVE actually changes for the three people using it."
         />
 
         <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-3">

@@ -10,7 +10,7 @@ export default function FinalCta() {
           Your next live room is one tap away.
         </h2>
         <p className="max-w-xl text-base text-white/85 sm:text-lg">
-          Download Saba Live to watch, chat, gift and go live — or apply to host and start building your own audience.
+          Download BEBOGO LIVE to watch, chat, gift and go live — or apply to host and start building your own audience.
         </p>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row">
           <Button href={STORE_LINKS.ios || '#'} variant="secondary" size="lg" className="!border-white/30 !bg-white/10 hover:!bg-white/20">

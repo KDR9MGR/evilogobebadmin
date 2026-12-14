@@ -18,7 +18,7 @@ export default function HowItWorks() {
         <SectionHeading
           eyebrow="How it works"
           title="From opening the app to your first gift"
-          sub="Saba Live is designed to feel simple whether you're watching for the first time or building a following."
+          sub="BEBOGO LIVE is designed to feel simple whether you're watching for the first time or building a following."
         />
 
         <ol className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

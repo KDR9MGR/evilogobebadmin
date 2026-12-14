@@ -2,11 +2,11 @@ import { SITE } from '../lib/site.js'
 
 export const FAQ_ITEMS = [
   {
-    q: 'What is Saba Live?',
-    a: 'Saba Live is a social live-streaming app for real-time voice & video chat and virtual gifting. Discover live rooms, chat with hosts and other viewers, and support the creators you follow.',
+    q: 'What is BEBOGO LIVE?',
+    a: 'BEBOGO LIVE is a social live-streaming app for real-time voice & video chat and virtual gifting. Discover live rooms, chat with hosts and other viewers, and support the creators you follow.',
   },
   {
-    q: 'Is Saba Live free to use?',
+    q: 'Is BEBOGO LIVE free to use?',
     a: 'Yes — downloading the app, watching live rooms, and chatting are free. Sending Gifts uses Coins, which are purchased inside the app.',
   },
   {
@@ -30,8 +30,8 @@ export const FAQ_ITEMS = [
     a: 'A host requests a withdrawal from their Diamond balance inside the app; the request is reviewed and processed, and the wallet reflects the outcome automatically.',
   },
   {
-    q: 'Which devices does Saba Live support?',
-    a: 'Saba Live is a mobile app for Android and iOS.',
+    q: 'Which devices does BEBOGO LIVE support?',
+    a: 'BEBOGO LIVE is a mobile app for Android and iOS.',
   },
   {
     q: 'How do I get support?',

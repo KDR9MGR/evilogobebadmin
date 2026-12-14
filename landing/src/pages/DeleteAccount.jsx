@@ -18,7 +18,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export default function DeleteAccount() {
   useSeo({
     title: 'Delete Your Account',
-    description: 'Request permanent deletion of your Saba Live account and data — no app install or sign-in required.',
+    description: 'Request permanent deletion of your BEBOGO LIVE account and data — no app install or sign-in required.',
     path: '/delete-account',
   })
 
@@ -44,7 +44,7 @@ export default function DeleteAccount() {
   return (
     <LegalLayout title="Delete Your Account" updated="15 September 2026">
       <p>
-        Submit the email your account is registered with and we'll queue your Saba Live account and its data for
+        Submit the email your account is registered with and we'll queue your BEBOGO LIVE account and its data for
         permanent removal. You don't need the app installed or to sign in to make this request — it works the same
         as deleting your account from inside the app's Settings.
       </p>
@@ -76,7 +76,7 @@ export default function DeleteAccount() {
             </span>
             <h2 className="text-lg font-semibold text-white">Request received</h2>
             <p className="max-w-sm text-ink-secondary">
-              If this email matches a Saba Live account, we've queued it for deletion and will complete the
+              If this email matches a BEBOGO LIVE account, we've queued it for deletion and will complete the
               process within 7 days. You can close this page now.
             </p>
           </div>

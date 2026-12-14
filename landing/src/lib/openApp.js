@@ -4,7 +4,7 @@
    here — it opens the app directly. Everyone else lands on the /live/:id page,
    which tries the app itself: on Android with an intent: URL (falling back to
    the Play listing if the app isn't installed), elsewhere with the app's own
-   sabalive:// scheme (iOS Safari asks "Open in SABALIVE?"). */
+   sabalive:// scheme (iOS Safari asks "Open in BEBOGO LIVE?"). */
 
 export const ANDROID_PACKAGE = 'com.sabalive.in'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

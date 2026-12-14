@@ -10,7 +10,7 @@ export default function PlatformOverview() {
         <SectionHeading
           eyebrow="Platform overview"
           title="One app, three ways to be part of it"
-          sub="Watch as a viewer, build a following as a host, or manage a roster of hosts as an agency — Saba Live is built around all three."
+          sub="Watch as a viewer, build a following as a host, or manage a roster of hosts as an agency — BEBOGO LIVE is built around all three."
         />
 
         <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">

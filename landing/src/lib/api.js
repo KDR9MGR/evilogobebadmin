@@ -1,4 +1,4 @@
-/* Calls into the Saba Live Supabase project's public Edge Functions.
+/* Calls into the BEBOGO LIVE Supabase project's public Edge Functions.
    The anon/publishable key is safe to ship in client code — see the note
    in sabalive/lib/config/supabase_client.dart; every table it can touch is
    gated by Row Level Security. */

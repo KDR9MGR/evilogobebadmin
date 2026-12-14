@@ -14,7 +14,7 @@ export default function Hero() {
             Go live. Connect in real time. <span className="bg-brand-gradient bg-clip-text text-transparent">Get rewarded.</span>
           </h1>
           <p className="max-w-lg text-lg leading-relaxed text-ink-secondary">
-            Saba Live is where live streaming, voice &amp; video chat and virtual gifting come together — for
+            BEBOGO LIVE is where live streaming, voice &amp; video chat and virtual gifting come together — for
             anyone who wants to watch, connect, host, or get discovered.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">

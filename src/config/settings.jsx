@@ -6,7 +6,7 @@ import { createContext, useContext, useEffect, useState, useCallback } from 'rea
 --------------------------------------------------------------------------- */
 
 export const DEFAULT_SETTINGS = {
-  appName: 'Saba Live',
+  appName: 'BEBOGO LIVE',
   tagline: 'Admin Panel',
   brandColor: '#7c3aed',
   sidebarStyle: 'light', // 'light' | 'dark' — Super Admin forces dark regardless

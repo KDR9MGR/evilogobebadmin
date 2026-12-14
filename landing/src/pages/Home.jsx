@@ -13,7 +13,7 @@ export default function Home() {
   useSeo({
     title: 'Social Live-Streaming, Voice/Video Chat & Virtual Gifting',
     description:
-      'Saba Live is a social live-streaming platform for real-time voice & video chat, live rooms and virtual gifting. Watch, connect, host, and earn.',
+      'BEBOGO LIVE is a social live-streaming platform for real-time voice & video chat, live rooms and virtual gifting. Watch, connect, host, and earn.',
     path: '/',
   })
 

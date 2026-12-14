@@ -18,7 +18,7 @@ export default function ProductShowcase() {
         <SectionHeading
           eyebrow="Inside the app"
           title="Built for the moment, not just the feed"
-          sub="A closer look at three screens that show what using Saba Live actually feels like."
+          sub="A closer look at three screens that show what using BEBOGO LIVE actually feels like."
         />
 
         <div className="mt-14 flex gap-8 overflow-x-auto pb-4 lg:justify-center lg:overflow-visible">

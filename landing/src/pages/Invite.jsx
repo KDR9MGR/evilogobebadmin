@@ -11,8 +11,8 @@ export default function Invite() {
   const params = useParams()
   const code = cleanInviteCode(params.code)
   useSeo({
-    title: 'Join me on Saba Live',
-    description: 'A friend invited you to Saba Live — get the app and use their invite code.',
+    title: 'Join me on BEBOGO LIVE',
+    description: 'A friend invited you to BEBOGO LIVE — get the app and use their invite code.',
     path: `/invite${code ? `/${code}` : ''}`,
   })
 
@@ -38,13 +38,13 @@ export default function Invite() {
     <section className="flex min-h-[60vh] items-center bg-hero-glow py-24">
       <Container className="max-w-md text-center">
         <p className="text-sm font-semibold uppercase tracking-wide text-brand-bright">You are invited</p>
-        <h1 className="mt-3 text-3xl font-bold text-white">Join me on Saba Live</h1>
+        <h1 className="mt-3 text-3xl font-bold text-white">Join me on BEBOGO LIVE</h1>
 
         {target.kind === 'redirect' && (
           <p className="mt-3 text-sm text-ink-secondary">Taking you to {target.store}… if nothing happens, tap the button below.</p>
         )}
         {target.kind === 'coming-soon' && (
-          <p className="mt-3 text-sm text-ink-secondary">Saba Live for iPhone is coming soon. It is already on Android, so a friend with an Android phone can join today.</p>
+          <p className="mt-3 text-sm text-ink-secondary">BEBOGO LIVE for iPhone is coming soon. It is already on Android, so a friend with an Android phone can join today.</p>
         )}
         {target.kind === 'choose' && (
           <p className="mt-3 text-sm text-ink-secondary">Get the app on your phone.</p>
@@ -64,7 +64,7 @@ export default function Invite() {
           {target.kind === 'choose' && target.android && <Button href={target.android} variant="primary" size="lg">Get it on Google Play</Button>}
           {target.kind === 'choose' && !target.ios && <p className="text-sm text-ink-secondary">iPhone: coming soon</p>}
           {target.kind === 'choose' && target.ios && <Button href={target.ios} variant="secondary">Download on the App Store</Button>}
-          {target.kind === 'coming-soon' && <Button to="/" variant="secondary">About Saba Live</Button>}
+          {target.kind === 'coming-soon' && <Button to="/" variant="secondary">About BEBOGO LIVE</Button>}
         </div>
       </Container>
     </section>

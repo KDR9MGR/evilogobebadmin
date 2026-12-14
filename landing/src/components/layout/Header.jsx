@@ -36,7 +36,7 @@ export default function Header() {
     >
       <Container className="flex h-[76px] items-center justify-between">
         <Link to="/" className="flex items-center gap-2 shrink-0" onClick={() => setOpen(false)} aria-label={`${SITE.name} home`}>
-          <img src="/logo-600.png" alt={SITE.name} className="h-11 w-auto" width={220} height={149} />
+          <img src="/logo-600.png" alt={SITE.name} className="h-14 w-auto" width={220} height={220} />
         </Link>
 
         <nav className="hidden lg:flex items-center gap-8" aria-label="Primary">

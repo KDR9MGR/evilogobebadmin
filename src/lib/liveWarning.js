@@ -4,8 +4,8 @@
    translates them into the app's languages. */
 
 export const DEFAULT_WARNINGS = Object.freeze({
-  video: 'Welcome to SABALIVE Live! Warning: no nudity, vulgarity, violence or children on camera or mic during a live. Lives are monitored and violations are punished!',
-  audio: 'Welcome to the SABALIVE audio room! Please be respectful: no abuse, vulgarity, hate speech or harassment, and no children on the mic. Rooms are monitored and violations are punished!',
+  video: 'Welcome to BEBOGO LIVE! Warning: no nudity, vulgarity, violence or children on camera or mic during a live. Lives are monitored and violations are punished!',
+  audio: 'Welcome to the BEBOGO LIVE audio room! Please be respectful: no abuse, vulgarity, hate speech or harassment, and no children on the mic. Rooms are monitored and violations are punished!',
 })
 export const KINDS = ['video', 'audio']
 export const LIVE_WARNING_MAX = 600

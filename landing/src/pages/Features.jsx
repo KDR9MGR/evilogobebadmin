@@ -10,7 +10,7 @@ import { KEY_FEATURES } from '../data/features.js'
 export default function Features() {
   useSeo({
     title: 'Features',
-    description: 'Live streaming, voice & video chat, virtual gifting, rankings, agencies, wallet and safety — everything inside Saba Live.',
+    description: 'Live streaming, voice & video chat, virtual gifting, rankings, agencies, wallet and safety — everything inside BEBOGO LIVE.',
     path: '/features',
   })
 
@@ -22,7 +22,7 @@ export default function Features() {
             <SectionHeading
               align="left"
               eyebrow="Features"
-              title="Everything Saba Live is built around"
+              title="Everything BEBOGO LIVE is built around"
               sub="Live streaming and gifting are the core — rankings, agencies and a real wallet are what make it worth staying for."
               className="mx-0 items-start"
             />

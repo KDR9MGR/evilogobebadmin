@@ -28,7 +28,7 @@ export function RevokeAgencyManagerDialog({ agency, onClose, onDone }) {
       danger
       busy={busy}
       confirmLabel="Revoke & set Inactive"
-      message={`${agency.name}: the agency manager's login role is removed and the agency is set to Inactive. Its hosts and history are kept, and the Saba Live accounts are not deleted.`}
+      message={`${agency.name}: the agency manager's login role is removed and the agency is set to Inactive. Its hosts and history are kept, and the BEBOGO LIVE accounts are not deleted.`}
       onConfirm={run}
       onClose={onClose}
     />
@@ -102,7 +102,7 @@ export default function StaffRowManager({ kind = 'staff', reload, children }) {
           danger
           busy={busy}
           confirmLabel="Revoke"
-          message={`${revoking.name} (@${revoking.username}) will lose the "${revoking.role}" role and all admin access. Their Saba Live account is not deleted.${downlineNote(revoking)}`}
+          message={`${revoking.name} (@${revoking.username}) will lose the "${revoking.role}" role and all admin access. Their BEBOGO LIVE account is not deleted.${downlineNote(revoking)}`}
           onConfirm={doRevokeRole}
           onClose={() => setRevoking(null)}
         />

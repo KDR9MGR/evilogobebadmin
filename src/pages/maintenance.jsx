@@ -16,7 +16,7 @@ const PILL = {
 }
 const EMPTY = {
   title: "We'll be right back",
-  message: "Saba Live is down for scheduled maintenance. We'll be back shortly.",
+  message: "BEBOGO LIVE is down for scheduled maintenance. We'll be back shortly.",
   imageUrl: '', startsAt: '', endsAt: '', autoEnd: false, lockApp: true, blockLogins: true, lockPanel: false,
 }
 
@@ -218,7 +218,7 @@ export function Maintenance() {
       {dialog === 'lockdown' && (
         <TypedConfirm title="Emergency lockdown" phrase="LOCKDOWN" busy={busy} confirmLabel="Lock everything"
           message="This locks the app and the panel for everyone but you, and signs out every app user. Use it for an urgent problem."
-          extra={<div className="field"><label>Message shown to people (optional)</label><textarea className="textarea" value={lockMessage} onChange={(e) => setLockMessage(e.target.value)} placeholder="We've paused Saba Live while we deal with an urgent issue…" /></div>}
+          extra={<div className="field"><label>Message shown to people (optional)</label><textarea className="textarea" value={lockMessage} onChange={(e) => setLockMessage(e.target.value)} placeholder="We've paused BEBOGO LIVE while we deal with an urgent issue…" /></div>}
           onConfirm={() => run(() => emergencyLockdown(lockMessage), 'Lockdown is ON')}
           onClose={() => setDialog(null)} />
       )}

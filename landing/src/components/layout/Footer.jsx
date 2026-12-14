@@ -28,7 +28,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2 flex flex-col gap-4">
             <Link to="/" className="inline-flex items-center" aria-label={`${SITE.name} home`}>
-              <img src="/logo-600.png" alt={SITE.name} className="h-10 w-auto" loading="lazy" width={220} height={149} />
+              <img src="/logo-600.png" alt={SITE.name} className="h-12 w-auto" loading="lazy" width={220} height={220} />
             </Link>
             <p className="max-w-sm text-sm leading-relaxed text-ink-secondary">{SITE.description}</p>
             <a href={`mailto:${SITE.supportEmail}`} className="text-sm font-medium text-brand-bright hover:text-white transition-colors">

@@ -68,7 +68,7 @@ export default function HandoverButton({ role, onDone }) {
           busy={busy}
           title="Hand over this account?"
           confirmLabel="Hand over"
-          message={`${toOpt?.label} will become the ${label} instead of ${fromOpt?.label}, taking everything it owns. Panel accounts can no longer use the Sabalive app, so ${toOpt?.label?.split(' (')[0]} will be signed out of the app. This can't be undone from here.`}
+          message={`${toOpt?.label} will become the ${label} instead of ${fromOpt?.label}, taking everything it owns. Panel accounts can no longer use the BEBOGO LIVE app, so ${toOpt?.label?.split(' (')[0]} will be signed out of the app. This can't be undone from here.`}
           onConfirm={run}
           onClose={() => setConfirming(false)}
         />

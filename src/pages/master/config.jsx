@@ -389,7 +389,7 @@ function ReleaseSection() {
           <label>Message on the update screen</label>
           <input className="input" disabled={!editable} value={v.update_message ?? ''} maxLength={200}
             onChange={(e) => set('update_message', e.target.value)}
-            placeholder="A newer version of SABALIVE is available. Please update to keep using the app." />
+            placeholder="A newer version of BEBOGO LIVE is available. Please update to keep using the app." />
           <span className="hint">Leave empty for the standard message (translated into the user's language).</span>
         </div>
         <div className="field">

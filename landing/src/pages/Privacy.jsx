@@ -23,22 +23,22 @@ const SECTIONS = [
 export default function Privacy() {
   useSeo({
     title: 'Privacy Policy',
-    description: 'How Saba Live collects, uses and protects your personal data, in line with the Digital Personal Data Protection Act, 2023 and Indian law.',
+    description: 'How BEBOGO LIVE collects, uses and protects your personal data, in line with the Digital Personal Data Protection Act, 2023 and Indian law.',
     path: '/privacy',
   })
 
   return (
     <LegalLayout title="Privacy Policy" updated="14 November 2026">
       <p>
-        This Privacy Policy explains how Saba Live ("Saba Live", "we", "us", "our") collects, uses, shares and
-        protects your personal data when you use the Saba Live app and this website, and the rights you have over
+        This Privacy Policy explains how BEBOGO LIVE ("BEBOGO LIVE", "we", "us", "our") collects, uses, shares and
+        protects your personal data when you use the BEBOGO LIVE app and this website, and the rights you have over
         that data. It applies to viewers, hosts and agency staff alike, and is written to comply with the{' '}
         <strong className="text-white">Digital Personal Data Protection Act, 2023 ("DPDPA")</strong> and the{' '}
         <strong className="text-white">Information Technology Act, 2000</strong> and its rules, as applicable in
         India.
       </p>
       <p>
-        By creating an account or using Saba Live, you agree to the collection and use of information as described
+        By creating an account or using BEBOGO LIVE, you agree to the collection and use of information as described
         here. If you don't agree, please don't use the app or this website.
       </p>
 
@@ -58,8 +58,8 @@ export default function Privacy() {
       <section id="who-we-are">
         <h2 className="text-lg font-semibold text-white">1. Who we are</h2>
         <p className="mt-3">
-          Saba Live is a social live-streaming platform for real-time voice &amp; video chat and virtual gifting.
-          For the purposes of Indian data protection law, Saba Live acts as the{' '}
+          BEBOGO LIVE is a social live-streaming platform for real-time voice &amp; video chat and virtual gifting.
+          For the purposes of Indian data protection law, BEBOGO LIVE acts as the{' '}
           <strong className="text-white">Data Fiduciary</strong> — the entity that decides why and how your
           personal data is processed — and you, as a user of the app, are the{' '}
           <strong className="text-white">Data Principal</strong>.
@@ -82,7 +82,7 @@ export default function Privacy() {
         <h2 className="text-lg font-semibold text-white">3. Why we collect it</h2>
         <p className="mt-3">
           We process your personal data on the basis of the <strong className="text-white">consent</strong> you
-          give when you create an account and continue using Saba Live, and for the following{' '}
+          give when you create an account and continue using BEBOGO LIVE, and for the following{' '}
           <strong className="text-white">legitimate uses</strong>: verifying host identity before granting the
           ability to go live, preventing fraud and abuse of the Coin/Gift/Diamond economy, responding to your
           support requests, and complying with our legal obligations under Indian law.
@@ -104,7 +104,7 @@ export default function Privacy() {
       <section id="sharing">
         <h2 className="text-lg font-semibold text-white">5. Sharing & disclosure</h2>
         <p className="mt-3">
-          Your account, wallet and identity-verification data are access-controlled: only you and Saba Live staff
+          Your account, wallet and identity-verification data are access-controlled: only you and BEBOGO LIVE staff
           who need that access to run the platform (for example, to review a KYC submission, process a
           withdrawal, or investigate a report) can see it. We share personal data only with:
         </p>
@@ -169,7 +169,7 @@ export default function Privacy() {
       <section id="children">
         <h2 className="text-lg font-semibold text-white">10. Children's privacy</h2>
         <p className="mt-3">
-          Saba Live is not directed at children, and you must meet the minimum age described in our Terms of
+          BEBOGO LIVE is not directed at children, and you must meet the minimum age described in our Terms of
           Service to create an account. We do not knowingly collect personal data from children or use it for
           tracking, behavioural monitoring or targeted advertising directed at children. If we become aware that
           we've collected a child's personal data without the consent required under the DPDPA, we'll delete it.
@@ -180,7 +180,7 @@ export default function Privacy() {
         <h2 className="text-lg font-semibold text-white">11. Cookies & tracking</h2>
         <p className="mt-3">
           This website does not use tracking or advertising cookies, and we don't run third-party analytics on it.
-          The Saba Live app may use standard functional local storage (for example, to keep you signed in) — not
+          The BEBOGO LIVE app may use standard functional local storage (for example, to keep you signed in) — not
           third-party advertising trackers.
         </p>
       </section>

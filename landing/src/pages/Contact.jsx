@@ -17,14 +17,14 @@ const mailto = (subject) => `mailto:${SITE.supportEmail}?subject=${encodeURIComp
 export default function Contact() {
   useSeo({
     title: 'Contact',
-    description: `Get in touch with the Saba Live team at ${SITE.supportEmail}.`,
+    description: `Get in touch with the BEBOGO LIVE team at ${SITE.supportEmail}.`,
     path: '/contact',
   })
 
   return (
     <section className="bg-hero-glow py-20 sm:py-28">
       <Container className="max-w-3xl text-center">
-        <SectionHeading eyebrow="Contact" title="We're one email away" sub={`Reach the Saba Live team directly at ${SITE.supportEmail}, or pick a reason below to start with the right subject line.`} />
+        <SectionHeading eyebrow="Contact" title="We're one email away" sub={`Reach the BEBOGO LIVE team directly at ${SITE.supportEmail}, or pick a reason below to start with the right subject line.`} />
 
         <div className="mt-10">
           <Button href={`mailto:${SITE.supportEmail}`} variant="primary" size="lg">

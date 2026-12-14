@@ -8,7 +8,7 @@ export const PLATFORM_PILLARS = [
     icon: 'live',
     title: 'Live Streaming & Rooms',
     what: 'Go live instantly and broadcast to a room full of real people, with live chat and reactions in real time.',
-    why: 'Streaming is the heart of Saba Live — every other feature (gifting, rankings, agencies) is built around what happens in a live room.',
+    why: 'Streaming is the heart of BEBOGO LIVE — every other feature (gifting, rankings, agencies) is built around what happens in a live room.',
     benefit: 'Viewers get a real-time, interactive show instead of a one-way video feed.',
   },
   {
@@ -30,7 +30,7 @@ export const PLATFORM_PILLARS = [
     title: 'Rankings & Recognition',
     what: 'Leaderboards for top gifters and top hosts, plus badges and profile frames that show off status and milestones.',
     why: 'Recognition keeps both sides of the room engaged — viewers competing for standing, hosts building a reputation.',
-    benefit: 'Your activity on Saba Live is visible and rewarded, not just logged.',
+    benefit: 'Your activity on BEBOGO LIVE is visible and rewarded, not just logged.',
   },
   {
     icon: 'building',
@@ -61,7 +61,7 @@ export const KEY_FEATURES = [
     icon: 'gamepad',
     title: 'In-App Games',
     what: 'Lightweight games built into the app for viewers and hosts to play together between streams.',
-    why: 'Not every moment on Saba Live is a broadcast — games give the community something to do together.',
+    why: 'Not every moment on BEBOGO LIVE is a broadcast — games give the community something to do together.',
     benefit: 'More reasons to open the app beyond watching a stream.',
   },
 ]

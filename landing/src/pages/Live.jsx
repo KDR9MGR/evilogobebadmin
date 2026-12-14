@@ -13,7 +13,7 @@ export default function Live() {
   const { id } = useParams()
   useSeo({
     title: 'Join the live',
-    description: 'Someone is live on Saba Live — open the app to join them.',
+    description: 'Someone is live on BEBOGO LIVE — open the app to join them.',
     path: `/live/${id || ''}`,
   })
 
@@ -34,17 +34,17 @@ export default function Live() {
     <section className="flex min-h-[60vh] items-center bg-hero-glow py-24">
       <Container className="max-w-md text-center">
         <p className="text-sm font-semibold uppercase tracking-wide text-brand-bright">Live now</p>
-        <h1 className="mt-3 text-3xl font-bold text-white">Join the live on Saba Live</h1>
+        <h1 className="mt-3 text-3xl font-bold text-white">Join the live on BEBOGO LIVE</h1>
         <p className="mt-3 text-sm text-ink-secondary">
           {appUrl
             ? 'Opening the app… if nothing happens, tap the button below.'
-            : 'Open this link on your phone to join the live in the Saba Live app.'}
+            : 'Open this link on your phone to join the live in the BEBOGO LIVE app.'}
         </p>
         <div className="mt-8 flex flex-col items-center gap-3">
-          {appUrl && <Button href={appUrl} variant="primary" size="lg">Open in Saba Live</Button>}
+          {appUrl && <Button href={appUrl} variant="primary" size="lg">Open in BEBOGO LIVE</Button>}
           {store
             ? <Button href={store} variant="secondary">Get the app</Button>
-            : <Button to="/" variant="secondary">About Saba Live</Button>}
+            : <Button to="/" variant="secondary">About BEBOGO LIVE</Button>}
         </div>
       </Container>
     </section>
