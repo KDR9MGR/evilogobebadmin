@@ -5,11 +5,12 @@ import {
   fetchGhostToken, fetchGhostLivekitToken, logPanelWatch, getStreamState, listStreamViewers, listRecentChat, watchChat,
 } from '../lib/liveWatch.js'
 import { providerOf, watchLivekitRoom } from '../lib/liveWatchLivekit.js'
+import { watchBadge } from '../lib/livekitServer.js'
 import { num } from '../data/util.js'
 
 /* Watch a live from the panel without being seen (Super Admin / Master).
    A live on Agora: joins the channel as an audience member — Agora never announces those.
-   A live on MS cloud (LiveKit, every new live since 2026-11-07): joins with a view-only HIDDEN token from `livekit-token` (lib/liveWatchLivekit.js).
+   A live on MS cloud (LiveKit, every new live since 2026-11-07): joins with a view-only token from `livekit-token` (lib/liveWatchLivekit.js), HIDDEN where the server can hide it (lib/livekitServer.js).
    Either way it never touches the room's viewer list, count or chat, so nobody in the room
    (host included) can tell. Video / audio are subscribed from every broadcaster in
    the channel (the host, seated guests, PK opponents). Both providers hand the tiles the same
@@ -180,7 +181,7 @@ export default function GhostWatchModal({ room, onClose }) {
             </div>
           </div>
           <div className="hstack" style={{ gap: 8 }}>
-            <Badge tone="muted"><Icon name="eye" size={12} /> Ghost view · invisible</Badge>
+            <Badge tone="muted"><Icon name="eye" size={12} /> {watchBadge(room)}</Badge>
             <button className="x-btn" onClick={onClose} aria-label="Leave"><Icon name="x" size={18} /></button>
           </div>
         </div>

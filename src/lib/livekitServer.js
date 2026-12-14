@@ -33,3 +33,9 @@ export const serverBadge = (server) => (server === 'insanger' ? SERVER_LABEL.ins
 
 /* the Stream Test's name for the MS cloud side: says which server it measured */
 export const mscLabel = (server) => `MS cloud (${SERVER_LABEL[server === 'insanger' ? 'insanger' : 'livecore']})`
+
+/* The Live Monitor watches without being seen. On LiveCore and Agora the watcher is hidden on the media server as well. Insanger has no hidden-viewer option, so (owner, 2026-12-08: "the monitor option
+   is not working") the panel's Monitor goes in there as a listen-only participant: nothing in the app shows it (viewer list, count, chat and seats come from the database, which the panel never writes),
+   but the media server sees a participant, and bills it as one monthly active user per staff account. The app's token function does this for Master / Super Admin only. */
+export const hiddenOnServer = (room) => room?.server !== 'insanger'
+export const watchBadge = (room) => (hiddenOnServer(room) ? 'Ghost view · invisible' : 'View only · not shown in the app')
