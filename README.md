@@ -149,7 +149,7 @@ static files with no rewrite involved.
 **In the Vercel dashboard**: one project, pointed at this repo — already
 done (`sabaliveadmin` project has `sabalive.in`, `www.sabalive.in` and
 `admin.sabalive.in` attached, DNS fully on Vercel's nameservers, no
-registrar-side records needed). **2026-12-15:** the panel host is now `admin.bebogolive.com`: attach it to the Vercel project and point its DNS at Vercel (the `host` rules in `vercel.json` match it, not the old host). Build command and output directory are
+registrar-side records needed). **2026-12-15:** the panel host is now `admin.bebogolive.com`: attach it to the Vercel project and point its DNS at Vercel (the `host` rules in `vercel.json` match it AND the old `admin.sabalive.in`, which stays attached: both work). Build command and output directory are
 already set in `vercel.json` (`npm run build:site` → `dist-combined`).
 
 Local dev is unaffected either way — `npm run dev` here still serves just
