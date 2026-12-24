@@ -9,7 +9,7 @@ import { useAsyncData } from '../../lib/useAsync.js'
 import { useAuth } from '../../lib/auth.jsx'
 import { exportRows } from '../../lib/export.js'
 import { getLeaderboard } from '../../lib/leaderboard.js'
-import { BOARDS, PERIODS, boardOf, periodOf, whichChoices, windowText, resetsIn, exportColumns, exportName } from '../../lib/leaderboardRules.js'
+import { BOARDS, PERIODS, boardOf, periodOf, whichChoices, windowText, resetsIn, exportColumns, exportName, isHostBoard, countLabel } from '../../lib/leaderboardRules.js'
 
 const fmt = (v) => Number(v || 0).toLocaleString('en-US')
 const MEDAL = { 1: '#d4a017', 2: '#9aa3ad', 3: '#b9703a' }
@@ -31,14 +31,14 @@ function columnsFor(board) {
   }
   const id = { key: 'userId', header: board === 'agencies' ? 'Agency ID' : 'User ID', sortable: true, render: (r) => (r.userId ? <span className="mono">{r.userId}</span> : <span className="muted">—</span>) }
   const cols = [{ key: 'rank', header: 'Rank', sortable: true, render: (r) => <RankCell rank={r.rank} /> }, who, id]
-  if (board === 'hosts') cols.push({ key: 'agency', header: 'Agency', sortable: true, render: (r) => (r.agency ? r.agency : <span className="muted">No agency</span>) })
+  if (isHostBoard(board)) cols.push({ key: 'agency', header: 'Agency', sortable: true, render: (r) => (r.agency ? r.agency : <span className="muted">No agency</span>) })
   if (board === 'agencies') cols.push(numCol('hosts', 'Hosts who received gifts'))
-  cols.push(numCol('gifts', 'Gifts'), numCol('score', b.unit))
+  cols.push(numCol('gifts', countLabel(board)), numCol('score', b.unit))
   return cols
 }
 
-/* Master / Super Admin -> Leaderboards. The same three boards the app shows (Hosts: diamonds received, Gifters: coins spent, Agencies: the diamonds of all their hosts
-   added together), daily / weekly / monthly, resetting at 00:10 India time, with the board that just ended one tap away. The database (admin_leaderboard) does the
+/* Master / Super Admin -> Leaderboards. The same boards the app shows (Hosts: diamonds received, Gifters: coins spent, Agencies: the diamonds of all their hosts
+   added together, Reward diamonds: what hosts won from Lucky Box), daily / weekly / monthly, resetting at 00:10 India time, with the board that just ended one tap away. The database (admin_leaderboard) does the
    sums and gives the window; nothing is computed here. */
 export function Leaderboards() {
   const { can } = useAuth()
@@ -91,7 +91,7 @@ export function Leaderboards() {
             </>
           ) : <div>{p.resets}.</div>}
           {which === 'current'
-            ? <div>The same figures and the same windows as the Rankings in the app. A gift sent between 00:00 and 00:10 India time still counts for the period that is ending.</div>
+            ? <div>{board === 'rewards' ? 'A reward paid' : 'The same figures and the same windows as the Rankings in the app. A gift sent'} between 00:00 and 00:10 India time still counts for the period that is ending.</div>
             : <div>Kept here for reference: the app’s Rankings start again from zero after every reset and cannot show this board any more.</div>}
         </div>
       </Card>

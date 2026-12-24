@@ -52,7 +52,7 @@ export function GiftSettings() {
       onUpload: (file) => uploadMedia('gift-assets', 'gifts', file), hint: 'SVGA, MP4, GIF, WebP or PNG', fills: PICTURE_FILL },
     PICTURE_FIELD,
     { name: 'price_coins', label: 'Price (coins)', type: 'number', required: true, hint: 'Must be greater than 0' },
-    { name: 'category', label: 'Category', type: 'select', options: CAT_OPTS, required: true },
+    { name: 'category', label: 'Category', type: 'select', options: CAT_OPTS, required: true, hint: 'The tab the gift shows under in the app. Every gift is also listed under New.' },
     { name: 'status', label: 'Status', type: 'select', options: STATUS_OPTS },
     { name: 'has_effect', label: 'Full-screen animation', type: 'toggle', full: true },
     SPEED_FIELD,

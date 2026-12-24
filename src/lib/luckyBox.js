@@ -94,6 +94,7 @@ export const LB_RESULTS = {
   too_short: { label: 'Too short', tone: 'muted', hint: 'Ended (or stopped sending) before the duration.' },
   audio_room: { label: 'Audio room', tone: 'violet', hint: 'Audio rooms never earn the Lucky Box.' },
   cooldown: { label: 'Cooldown', tone: 'warning', hint: 'The host already had a box that keeps this one from opening: the same India (IST) day, or inside the rolling hours, depending on the cooldown setting.' },
+  same_phone: { label: 'Same phone', tone: 'warning', hint: 'Another ID on the same phone already got a box that India (IST) day. One box per phone per day.' },
   eligible_unpaid: { label: 'Not paid — should have', tone: 'danger', hint: 'Met every rule but has no payout. Worth a look.' },
 }
 

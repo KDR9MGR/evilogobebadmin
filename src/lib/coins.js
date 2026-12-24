@@ -14,7 +14,8 @@ const lc = (patch, keys) => { const o = { ...patch }; for (const k of keys) if (
 const myId = async () => (await supabase.auth.getSession()).data.session?.user?.id
 const num = (v) => (v === '' || v == null ? undefined : Number(v))
 
-export const GIFT_CATEGORIES = ['basic', 'luxury', 'vehicle', 'special', 'event']
+// each is a tab in the app's gift sheet; 'popular' is the first tab (database rule: gifts_category_check)
+export const GIFT_CATEGORIES = ['popular', 'basic', 'luxury', 'vehicle', 'special', 'event']
 export const PLATFORMS = ['all', 'android', 'ios']
 
 /* ---------------------------------------------------------------- pickers */

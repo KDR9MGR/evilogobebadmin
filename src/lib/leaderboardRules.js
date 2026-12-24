@@ -5,12 +5,18 @@
 
 export const RESET_TIME = '00:10'
 
-/* What each board counts. A host is credited 1 diamond for every coin a gifter spends, so the Hosts and Agencies boards count diamonds and the Gifters board counts coins. */
+/* What each board counts. A host is credited 1 diamond for every coin a gifter spends, so the Hosts and Agencies boards count diamonds and the Gifters board counts coins.
+   Reward diamonds (sabalive migration 20261224130000) is its own board: the diamonds hosts won from Lucky Box, gifts not counted. */
 export const BOARDS = [
   { value: 'hosts', label: 'Hosts', unit: 'Diamonds', counts: 'Diamonds each host received through gifts', who: 'Host', entries: 'Hosts on the board' },
   { value: 'gifters', label: 'Gifters', unit: 'Coins', counts: 'Coins each person spent on gifts', who: 'Gifter', entries: 'Gifters on the board' },
   { value: 'agencies', label: 'Agencies', unit: 'Diamonds', counts: 'Diamonds received by all of an agency’s hosts, added together', who: 'Agency', entries: 'Agencies on the board' },
+  { value: 'rewards', label: 'Reward diamonds', unit: 'Diamonds', counts: 'Diamonds each host won from Lucky Box rewards (gifts are not counted, pulled-back rewards are left out)', who: 'Host', entries: 'Hosts on the board' },
 ]
+
+/* The reward board is a board of hosts too, and what the database counts for it under "gifts" is the number of rewards. */
+export const isHostBoard = (board) => board === 'hosts' || board === 'rewards'
+export const countLabel = (board) => (board === 'rewards' ? 'Rewards' : 'Gifts')
 
 export const PERIODS = [
   { value: 'day', label: 'Daily', resets: `Resets every day at ${RESET_TIME} India time`, previous: 'Yesterday' },
@@ -105,9 +111,9 @@ export function exportColumns(board) {
     { header: board === 'agencies' ? 'Agency ID' : 'User ID', value: (r) => r.userId },
     { header: b.who, value: (r) => r.name },
   ]
-  if (board === 'hosts') cols.push({ header: 'Agency', value: (r) => r.agency })
+  if (isHostBoard(board)) cols.push({ header: 'Agency', value: (r) => r.agency })
   if (board === 'agencies') cols.push({ header: 'Country', value: (r) => r.country }, { header: 'Hosts who received gifts', value: (r) => r.hosts, type: 'int' })
-  cols.push({ header: 'Gifts', value: (r) => r.gifts, type: 'int' }, { header: b.unit, value: (r) => r.score, type: 'int' })
+  cols.push({ header: countLabel(board), value: (r) => r.gifts, type: 'int' }, { header: b.unit, value: (r) => r.score, type: 'int' })
   return cols
 }
 

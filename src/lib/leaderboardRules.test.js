@@ -13,7 +13,8 @@ test('hosts and agencies count diamonds, gifters count coins', () => {
   assert.equal(boardOf('hosts').unit, 'Diamonds')
   assert.equal(boardOf('agencies').unit, 'Diamonds')
   assert.equal(boardOf('gifters').unit, 'Coins')
-  assert.deepEqual(BOARDS.map((b) => b.value), ['hosts', 'gifters', 'agencies'])
+  assert.deepEqual(BOARDS.map((b) => b.value), ['hosts', 'gifters', 'agencies', 'rewards'])
+  assert.equal(boardOf('rewards').unit, 'Diamonds')
   assert.equal(boardOf('nonsense').value, 'hosts', 'an unknown board falls back to the first')
 })
 
@@ -82,6 +83,11 @@ test('the downloads carry the app User ID and the right score column', () => {
   assert.deepEqual(hostCols.map((c) => c.value(b.rows[0])), [1, '100123', 'Asha', 'KGF Agency', 4, 1000])
   assert.deepEqual(exportColumns('gifters').map((c) => c.header), ['Rank', 'User ID', 'Gifter', 'Gifts', 'Coins'])
   assert.deepEqual(exportColumns('agencies').map((c) => c.header), ['Rank', 'Agency ID', 'Agency', 'Country', 'Hosts who received gifts', 'Gifts', 'Diamonds'])
+})
+
+test('the reward diamonds board is a board of hosts and counts rewards, not gifts', () => {
+  assert.deepEqual(exportColumns('rewards').map((c) => c.header), ['Rank', 'User ID', 'Host', 'Agency', 'Rewards', 'Diamonds'])
+  assert.equal(exportName('rewards', 'day', 'current', '2026-10-31T18:40:00Z'), 'leaderboard-rewards-daily-2026-11-01')
 })
 
 test('a download is named after the board, the period and the India date it starts', () => {

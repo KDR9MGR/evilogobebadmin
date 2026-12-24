@@ -387,7 +387,7 @@ export function LuckyBoxLives({ lives, loading, error, reload, duration, reward,
     }
   }
   const rows = lives || []
-  const reached = rows.filter((r) => ['paid', 'pulled_back', 'audio_room', 'cooldown', 'eligible_unpaid'].includes(r.result))
+  const reached = rows.filter((r) => ['paid', 'pulled_back', 'audio_room', 'cooldown', 'same_phone', 'eligible_unpaid'].includes(r.result))
   const count = (k) => rows.filter((r) => r.result === k).length
   const needsUpdate = /lucky_box_history|schema cache|does not exist/i.test(String(error?.message || error || ''))
   return (
@@ -408,6 +408,7 @@ export function LuckyBoxLives({ lives, loading, error, reload, duration, reward,
               <Badge tone="success">{count('paid')} paid</Badge>
               <Badge tone="violet">{count('audio_room')} audio rooms (never earn it)</Badge>
               <Badge tone="warning">{count('cooldown')} in cooldown</Badge>
+              <Badge tone="warning">{count('same_phone')} same phone</Badge>
               <Badge tone="danger">{count('eligible_unpaid')} not paid but should have been</Badge>
             </div>
           </div>
@@ -421,6 +422,7 @@ export function LuckyBoxLives({ lives, loading, error, reload, duration, reward,
               { label: 'Paid', value: 'p', filter: (r) => r.result === 'paid' || r.result === 'pulled_back' },
               { label: 'Audio rooms', value: 'a', filter: (r) => r.result === 'audio_room' },
               { label: 'Cooldown', value: 'c', filter: (r) => r.result === 'cooldown' },
+              { label: 'Same phone', value: 'd', filter: (r) => r.result === 'same_phone' },
               { label: 'Not paid — should have', value: 'u', filter: (r) => r.result === 'eligible_unpaid' },
               { label: 'Too short / in progress', value: 's', filter: (r) => r.result === 'too_short' || r.result === 'in_progress' },
             ]}
@@ -626,7 +628,7 @@ export function LuckyBox() {
                 {COOLDOWN_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
               </select>
               {(v.cooldown_mode || 'ist_day') === 'ist_day'
-                ? <span className="hint">One box per host per India (IST) calendar day; the day resets at midnight IST. The day is the one the box opens on (live start + the duration above), so a live that starts at 23:30 opens its box on the next day. A host who already has a box that day gets none from a restart or a second live. Pulling a reward back does not free the day.</span>
+                ? <span className="hint">One box per host per India (IST) calendar day; the day resets at midnight IST. The day is the one the box opens on (live start + the duration above), so a live that starts at 23:30 opens its box on the next day. A host who already has a box that day gets none from a restart or a second live, on any phone. A phone also gets one box a day: another ID live on the same phone gets none. Pulling a reward back does not free the day.</span>
                 : <span className="hint">A host who was paid in the last this-many hours (below) is not paid again, even by a new live (a live that drops and restarts counts as the same stretch). Pulling a reward back does not reset it.</span>}
             </div>
             {(v.cooldown_mode || 'ist_day') === 'hours' && (
