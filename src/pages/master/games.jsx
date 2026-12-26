@@ -10,6 +10,7 @@ import {
   getSudSwitches, listSudGames, saveSudGame, deleteSudGame, setSudGamesHidden,
   getLeaderSwitches, listLeaderGames, setLeaderGamesHidden,
 } from '../../lib/games.js'
+import WebGames from './webGames.jsx'
 import { presetOptions, checkSudGame, SUD_NOT_INSTALLED, SUD_PICKER_LIMIT } from '../../lib/sudGames.js'
 import { LEADER_NOT_INSTALLED, leaderStatusText } from '../../lib/leaderGames.js'
 import { uploadMedia, UPLOAD_ACCEPT, UPLOAD_HINT } from '../../lib/storage.js'
@@ -236,6 +237,8 @@ export function Games() {
           </AsyncView>
         )}
       </Card>
+
+      <WebGames />
 
       <Card
         title="Games received from Tulasi"

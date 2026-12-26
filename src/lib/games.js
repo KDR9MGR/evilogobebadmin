@@ -2,6 +2,7 @@ import { supabase } from './supabase.js'
 import { relativeTime } from './format.js'
 import { sudGameRow } from './sudGames.js'
 import { leaderGameRow, leaderSwitches } from './leaderGames.js'
+import { webGameRow, webGameSwitches, heldRow, checkWebGameLimits } from './webGames.js'
 import { isMissingFunction } from './dbErrors.js'
 
 const unwrap = ({ data, error }) => { if (error) throw error; return data }
@@ -214,4 +215,41 @@ export async function setLeaderGamesHidden(ids, hidden) {
   const { data, error } = await supabase.rpc('admin_set_leader_games_hidden', { p_ids: list, p_hidden: !!hidden })
   if (error) throw error
   return data
+}
+
+/* ---------------------------------------------------------------- Web games that hold the coins (sabalive migration 20261226100000, rules in webGames.js) */
+export async function getWebGameSwitches() {
+  const row = unwrap(await supabase.from('app_config').select('feature_flags').eq('id', true).maybeSingle())
+  return webGameSwitches(row?.feature_flags)
+}
+
+export async function listWebGames() {
+  const rows = unwrap(await supabase.from('gamevendor_games')
+    .select('id, slug, name, category, image_url, status, hidden, sort_order')
+    .order('sort_order', { ascending: true }).order('id', { ascending: true }).limit(500))
+  return rows.map(webGameRow)
+}
+
+export async function setWebGamesHidden(ids, hidden) {
+  const list = [...new Set((ids || []).map(Number).filter(Number.isFinite))]
+  if (!list.length) return 0
+  return unwrap(await supabase.rpc('admin_set_gamevendor_games_hidden', { p_ids: list, p_hidden: !!hidden }))
+}
+
+export async function getWebGameLimits() {
+  return unwrap(await supabase.from('gamevendor_config').select('max_visit_win, updated_at').eq('id', true).single())
+}
+
+export async function saveWebGameLimits(v) {
+  const { limits, error } = checkWebGameLimits(v)
+  if (error) throw new Error(error)
+  return unwrap(await supabase.from('gamevendor_config').update({ ...limits, updated_at: new Date().toISOString() }).eq('id', true).select().single())
+}
+
+export async function listHeldCoins() {
+  return (unwrap(await supabase.rpc('admin_gamevendor_held')) || []).map(heldRow)
+}
+
+export async function reviewHeldCoins(visitId, release) {
+  return unwrap(await supabase.rpc('admin_review_gamevendor_hold', { p_visit: visitId, p_release: !!release }))
 }

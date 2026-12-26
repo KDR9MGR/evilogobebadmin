@@ -104,6 +104,9 @@ The third game provider. Release controls (Config) has the switch `leader_games_
 Hide / Show calls `admin_set_leader_games_hidden` (sabalive migration `20261120100000`): until it is applied the toast says "needs the database update" (`LEADER_NOT_INSTALLED`); the card's list itself needs `20261117110000` (already on production).
 A build from the Play store ignores this switch (the app decides by a build define, `LEADER_COMING_SOON`): see `sabalive/docs/LEADER_GAMES.md`.
 
+## Web games that hold coins (2026-12-26, built, not shipped; sabalive migration `20261226100000`)
+A card on the Games page (`pages/master/webGames.jsx`, pure rules `lib/webGames.js`, tested; calls in `lib/games.js`): coins waiting for a decision (Release / Dismiss, each confirmed), the profit limit (`gamevendor_config`; since 2026-12-26 there is no cap on the coins that go into a game and a player with no coins is still let in) and Hide / Show per game. Switch `gamevendor_games_enabled` in Release controls (default off). The card says "needs the database update" until the migration is applied. Full story: `sabalive/docs/WINTOGAME_GAMES.md`.
+
 ## Diamond reset (2026-10-26, built, not shipped)
 `pages/master/diamondReset.jsx` at `/admin/diamond-reset` (menu: Economy -> Diamond Reset, capability `run_payroll`, but the SQL needs the Master / Super Admin role as well; a lower role cannot open the path). Pick a finished month, see
 what each button would take, press **Reset gifting diamonds**, **Reset reward diamonds** or **Reset both**, type the month to confirm; the history table has Undo. Pure rules (months, button states, confirmation) in
