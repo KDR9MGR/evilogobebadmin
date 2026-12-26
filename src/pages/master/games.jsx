@@ -14,6 +14,9 @@ import WebGames from './webGames.jsx'
 import { presetOptions, checkSudGame, SUD_NOT_INSTALLED, SUD_PICKER_LIMIT } from '../../lib/sudGames.js'
 import { LEADER_NOT_INSTALLED, leaderStatusText } from '../../lib/leaderGames.js'
 import { uploadMedia, UPLOAD_ACCEPT, UPLOAD_HINT } from '../../lib/storage.js'
+import { useAuth } from '../../lib/auth.jsx'
+import { isMasterRole } from '../../lib/panelRules.js'
+import GameGuardCard from '../../components/GameGuardCard.jsx'
 
 const FIELDS = [
   { key: 'max_bet', label: 'Largest single bet (coins)', hint: '0 = no cap. A bigger bet is refused.' },
@@ -28,6 +31,8 @@ const FIELDS = [
    "win in a game -> gift a host -> withdraw" route. The ON/OFF switch is in Application Config -> Release controls. */
 export function Games() {
   const toast = useToast()
+  const { staffRole } = useAuth()
+  const canSeeGuard = isMasterRole(staffRole?.role) // the payout guard's three database functions refuse anyone else too
   const sw = useAsyncData(getGamesSwitch)
   const cfg = useAsyncData(getGameConfig)
   const catalog = useAsyncData(listMerchantGames)
@@ -237,6 +242,9 @@ export function Games() {
           </AsyncView>
         )}
       </Card>
+
+      {/* the payout guard watches the Leader games' payouts (sabalive migration 20261226120000); it says so itself while the database has not got it yet */}
+      {canSeeGuard && <GameGuardCard />}
 
       <WebGames />
 

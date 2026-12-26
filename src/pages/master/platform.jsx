@@ -34,6 +34,7 @@ import { getLuckyBoxConfig, updateLuckyBoxConfig, COOLDOWN_MODES, listLuckyBoxLi
 import { uploadMedia, UPLOAD_ACCEPT } from '../../lib/storage.js'
 import MediaPreview from '../../components/MediaPreview.jsx'
 import LuckyBoxMonth from './luckyBoxMonth.jsx'
+import { checkAudioSettings, hasAudioColumns, audioSummary, minutesFor, rewardFor, NEEDS_AUDIO_DB_UPDATE } from '../../lib/luckyBoxAudio.js'
 
 const gOpt = (v) => ({ value: v, label: v.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ') })
 
@@ -369,7 +370,7 @@ export function ProfileFrame() {
 /* ------------------------------------------------------------------ Lucky Box (real: lucky_box_config + wallet_ledger) */
 /* Every live of the last 7 days and what its Lucky Box did — the answer to "I stayed live and got nothing". Older lives
    drop off by themselves (the server only returns 7 days). */
-export function LuckyBoxLives({ lives, loading, error, reload, duration, reward, onPaid }) {
+export function LuckyBoxLives({ lives, loading, error, reload, config, onPaid }) {
   const toast = useToast()
   const [paying, setPaying] = useState(null) // the live being confirmed for Pay now
   const [busy, setBusy] = useState(false)
@@ -377,7 +378,7 @@ export function LuckyBoxLives({ lives, loading, error, reload, duration, reward,
     setBusy(true)
     try {
       const r = await payLuckyBoxNow(paying.id)
-      toast(`${num(r?.diamonds ?? reward ?? 0)} diamonds paid to ${paying.host}`)
+      toast(`${num(r?.diamonds ?? rewardFor(config, paying.mode) ?? 0)} diamonds paid to ${paying.host}`)
       setPaying(null)
       onPaid?.()
     } catch (e) {
@@ -387,13 +388,13 @@ export function LuckyBoxLives({ lives, loading, error, reload, duration, reward,
     }
   }
   const rows = lives || []
-  const reached = rows.filter((r) => ['paid', 'pulled_back', 'audio_room', 'cooldown', 'same_phone', 'eligible_unpaid'].includes(r.result))
+  const reached = rows.filter((r) => ['paid', 'pulled_back', 'audio_room', 'official_room', 'cooldown', 'same_phone', 'eligible_unpaid'].includes(r.result))
   const count = (k) => rows.filter((r) => r.result === k).length
   const needsUpdate = /lucky_box_history|schema cache|does not exist/i.test(String(error?.message || error || ''))
   return (
     <Card
       title="Live history — last 7 days"
-      sub={`Every live of the last 7 days and whether its box opened, with the reason when it didn't. Older lives drop off on their own.${duration ? ` The box needs ${duration} unbroken minutes in a video live.` : ''}`}
+      sub={`Every live of the last 7 days and whether its box opened, with the reason when it didn't. Older lives drop off on their own.${config?.duration_minutes ? ` The box needs ${config.duration_minutes} unbroken minutes in a video live${config.audio_enabled ? ` and ${minutesFor(config, 'audio')} in an audio room` : ''}.` : ''}`}
       className="mb-16"
       action={<Button size="sm" icon="refresh" onClick={reload}>Refresh</Button>}
     >
@@ -406,7 +407,8 @@ export function LuckyBoxLives({ lives, loading, error, reload, duration, reward,
               <Badge tone="muted">{rows.length} lives</Badge>
               <Badge tone="muted">{reached.length} reached the box</Badge>
               <Badge tone="success">{count('paid')} paid</Badge>
-              <Badge tone="violet">{count('audio_room')} audio rooms (never earn it)</Badge>
+              <Badge tone="violet">{count('audio_room')} audio rooms (switch is off)</Badge>
+              {count('official_room') > 0 && <Badge tone="violet">{count('official_room')} official rooms (never earn it)</Badge>}
               <Badge tone="warning">{count('cooldown')} in cooldown</Badge>
               <Badge tone="warning">{count('same_phone')} same phone</Badge>
               <Badge tone="danger">{count('eligible_unpaid')} not paid but should have been</Badge>
@@ -420,7 +422,7 @@ export function LuckyBoxLives({ lives, loading, error, reload, duration, reward,
             tabs={[
               { label: 'All', value: 'all', filter: () => true },
               { label: 'Paid', value: 'p', filter: (r) => r.result === 'paid' || r.result === 'pulled_back' },
-              { label: 'Audio rooms', value: 'a', filter: (r) => r.result === 'audio_room' },
+              { label: 'Audio rooms', value: 'a', filter: (r) => r.mode === 'Audio' },
               { label: 'Cooldown', value: 'c', filter: (r) => r.result === 'cooldown' },
               { label: 'Same phone', value: 'd', filter: (r) => r.result === 'same_phone' },
               { label: 'Not paid — should have', value: 'u', filter: (r) => r.result === 'eligible_unpaid' },
@@ -452,7 +454,7 @@ export function LuckyBoxLives({ lives, loading, error, reload, duration, reward,
       )}
       {paying && (
         <ConfirmDialog
-          title={`Pay ${reward != null ? num(reward) + ' ' : ''}diamonds to ${paying.host}?`}
+          title={`Pay ${rewardFor(config, paying.mode) ? num(rewardFor(config, paying.mode)) + ' ' : ''}diamonds to ${paying.host}?`}
           busy={busy}
           confirmLabel="Pay now"
           message={`${paying.host}'s live on ${paying.started} ran ${paying.minutes} minutes and met every Lucky Box rule but was never paid. This pays the reward once, the host gets the usual "Lucky Box" notification, and you can pull it back later. The database re-checks the rules and refuses if anything doesn't hold.`}
@@ -593,11 +595,18 @@ export function LuckyBox() {
   const reloadHistory = () => setMonthTick((t) => t + 1)
   const v = form || config || {}
   const set = (k, val) => setForm({ ...(form || config), [k]: val })
+  const audioReady = hasAudioColumns(config) // false until sabalive migration 20261227100000 is on the database
 
   const save = async () => {
     setBusy(true)
     try {
-      await updateLuckyBoxConfig({ duration_minutes: v.duration_minutes, reward_diamonds: v.reward_diamonds, cooldown_hours: v.cooldown_hours, cooldown_mode: v.cooldown_mode })
+      let audio
+      if (audioReady) {
+        const checked = checkAudioSettings(v)
+        if (!checked.ok) { toast(checked.error); setBusy(false); return }
+        audio = checked.values
+      }
+      await updateLuckyBoxConfig({ duration_minutes: v.duration_minutes, reward_diamonds: v.reward_diamonds, cooldown_hours: v.cooldown_hours, cooldown_mode: v.cooldown_mode, audio })
       toast('Lucky Box settings saved')
       setForm(null)
       reloadConfig()
@@ -611,7 +620,7 @@ export function LuckyBox() {
   return (
     <>
       <PageHeader title="Lucky Box" crumbs={['Home', 'Platform', 'Lucky Box']} />
-      <Card title="Reward settings" sub="A host who stays continuously live for this long in one video stream gets a one-time diamond reward — checked automatically every minute. Audio rooms never earn it." className="mb-16">
+      <Card title="Reward settings" sub="A host who stays continuously live for this long in one video stream gets a one-time diamond reward — checked automatically every minute. Audio rooms earn it too once the Audio rooms switch below is on." className="mb-16">
         <AsyncView loading={configLoading} error={configError} reload={reloadConfig}>
           <div className="form-grid">
             <div className="field">
@@ -639,12 +648,44 @@ export function LuckyBox() {
               </div>
             )}
           </div>
+          <div className="field" style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border, rgba(127,127,127,.25))' }}>
+            <label style={{ fontWeight: 600 }}>Audio rooms</label>
+            {audioReady ? (
+              <>
+                <div className="toggle-row">
+                  <div>
+                    <div className="t-title">Audio rooms earn the Lucky Box</div>
+                    <div className="t-desc">The host of an audio room who stays on for the minutes below gets the box, like a video host. The daily limit is shared: one box per host and per phone per India day, whether it came from a video live or an audio room. Official 24/7 rooms never earn it. Off by default.</div>
+                  </div>
+                  <label className="toggle">
+                    <input type="checkbox" checked={!!v.audio_enabled} onChange={(e) => set('audio_enabled', e.target.checked)} />
+                    <span className="track" /><span className="thumb" />
+                  </label>
+                </div>
+                <div className="form-grid" style={{ marginTop: 10 }}>
+                  <div className="field">
+                    <label>Audio duration (minutes)</label>
+                    <input className="input" type="number" min="1" max="1440" placeholder={`same as video (${v.duration_minutes ?? ''})`} value={v.audio_duration_minutes ?? ''} onChange={(e) => set('audio_duration_minutes', e.target.value)} />
+                    <span className="hint">Empty = the video minutes.</span>
+                  </div>
+                  <div className="field">
+                    <label>Audio reward (diamonds)</label>
+                    <input className="input" type="number" min="1" placeholder={`same as video (${v.reward_diamonds ?? ''})`} value={v.audio_reward_diamonds ?? ''} onChange={(e) => set('audio_reward_diamonds', e.target.value)} />
+                    <span className="hint">Empty = the video diamonds.</span>
+                  </div>
+                </div>
+                <span className="hint">{audioSummary({ ...v, audio_enabled: !!v.audio_enabled })} {form ? '(Save to apply.)' : ''}</span>
+              </>
+            ) : (
+              <span className="hint">The audio-room settings need the database update <code>{NEEDS_AUDIO_DB_UPDATE}</code>, which has not been applied yet. Until then audio rooms do not earn the Lucky Box.</span>
+            )}
+          </div>
           <div className="hstack" style={{ marginTop: 14 }}>
             <Button variant="primary" icon={busy ? 'refresh' : 'check'} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</Button>
           </div>
         </AsyncView>
       </Card>
-      <LuckyBoxLives lives={lives} loading={livesLoading} error={livesError} reload={reloadLives} duration={v.duration_minutes} reward={v.reward_diamonds} onPaid={() => { reloadLives(); reloadHistory() }} />
+      <LuckyBoxLives lives={lives} loading={livesLoading} error={livesError} reload={reloadLives} config={config || {}} onPaid={() => { reloadLives(); reloadHistory() }} />
       <LuckyBoxExtras onDone={reloadHistory} />
       <LuckyBoxMonth reloadKey={monthTick} onChanged={reloadLives} />
     </>

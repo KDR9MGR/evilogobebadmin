@@ -4,16 +4,22 @@ import { relativeTime } from './format.js'
 import { fetchAllPages } from './profileSearch.js'
 import { isMissingFunction } from './dbErrors.js'
 import { mapPerson, mapReward, NEEDS_DB_UPDATE } from './luckyBoxMonth.js'
+import { missesColumn } from './panelRules.js'
 
 const unwrap = ({ data, error }) => { if (error) throw error; return data }
 
 /* Singleton config (duration a host must stay continuously live, and the
    one-time coin reward) — see sabalive/supabase/migrations/20260929130000_lucky_box.sql.
    A cron job grants the reward automatically; this is just the two knobs. */
+const CONFIG_COLUMNS = 'duration_minutes, reward_diamonds, cooldown_hours, cooldown_mode, updated_at'
+/* The audio-room settings (sabalive migration 20261227100000): the page still loads, without them, on a database that was not updated. */
+const AUDIO_COLUMNS = 'audio_enabled, audio_duration_minutes, audio_reward_diamonds'
 export async function getLuckyBoxConfig() {
-  return unwrap(await supabase.from('lucky_box_config')
-    .select('duration_minutes, reward_diamonds, cooldown_hours, cooldown_mode, updated_at')
-    .eq('id', true).single())
+  const read = (cols) => supabase.from('lucky_box_config').select(cols).eq('id', true).single()
+  let { data, error } = await read(`${CONFIG_COLUMNS}, ${AUDIO_COLUMNS}`)
+  if (error && missesColumn(error, 'audio_')) ({ data, error } = await read(CONFIG_COLUMNS))
+  if (error) throw error
+  return data
 }
 
 /* Cooldown: 'ist_day' = one box per host per India (IST) calendar day, resetting at midnight IST; 'hours' = a rolling window of cooldown_hours
@@ -22,13 +28,14 @@ export const COOLDOWN_MODES = [
   { value: 'ist_day', label: 'Once per day — resets at midnight India time (IST)' },
   { value: 'hours', label: 'Rolling hours after the last box' },
 ]
-export async function updateLuckyBoxConfig({ duration_minutes, reward_diamonds, cooldown_hours, cooldown_mode }) {
+export async function updateLuckyBoxConfig({ duration_minutes, reward_diamonds, cooldown_hours, cooldown_mode, audio }) {
   const cooldown = Number(cooldown_hours ?? 24)
   if (!Number.isInteger(cooldown) || cooldown < 0 || cooldown > 720) throw new Error('Cooldown hours must be a whole number between 0 and 720')
   const mode = cooldown_mode || 'ist_day'
   if (!COOLDOWN_MODES.some((m) => m.value === mode)) throw new Error('Pick a cooldown type')
   return unwrap(await supabase.from('lucky_box_config')
-    .update({ duration_minutes: Number(duration_minutes), reward_diamonds: Number(reward_diamonds), cooldown_hours: cooldown, cooldown_mode: mode })
+    // `audio` ({ audio_enabled, audio_duration_minutes, audio_reward_diamonds }, already checked by checkAudioSettings) is sent only when the database has those columns
+    .update({ duration_minutes: Number(duration_minutes), reward_diamonds: Number(reward_diamonds), cooldown_hours: cooldown, cooldown_mode: mode, ...(audio || {}) })
     .eq('id', true).select().single())
 }
 
@@ -92,7 +99,8 @@ export const LB_RESULTS = {
   pulled_back: { label: 'Pulled back', tone: 'warning', hint: 'Paid, then taken back by a Master.' },
   in_progress: { label: 'In progress', tone: 'info', hint: 'Still live, has not reached the duration yet.' },
   too_short: { label: 'Too short', tone: 'muted', hint: 'Ended (or stopped sending) before the duration.' },
-  audio_room: { label: 'Audio room', tone: 'violet', hint: 'Audio rooms never earn the Lucky Box.' },
+  audio_room: { label: 'Audio room', tone: 'violet', hint: 'Audio rooms do not earn the Lucky Box while the Audio rooms switch is off.' },
+  official_room: { label: 'Official room', tone: 'violet', hint: 'An official 24/7 audio room never earns the Lucky Box.' },
   cooldown: { label: 'Cooldown', tone: 'warning', hint: 'The host already had a box that keeps this one from opening: the same India (IST) day, or inside the rolling hours, depending on the cooldown setting.' },
   same_phone: { label: 'Same phone', tone: 'warning', hint: 'Another ID on the same phone already got a box that India (IST) day. One box per phone per day.' },
   eligible_unpaid: { label: 'Not paid — should have', tone: 'danger', hint: 'Met every rule but has no payout. Worth a look.' },

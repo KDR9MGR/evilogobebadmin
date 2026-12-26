@@ -4,6 +4,7 @@ import { sudGameRow } from './sudGames.js'
 import { leaderGameRow, leaderSwitches } from './leaderGames.js'
 import { webGameRow, webGameSwitches, heldRow, checkWebGameLimits } from './webGames.js'
 import { isMissingFunction } from './dbErrors.js'
+import { normalizeGuardStatus } from './gameGuard.js'
 
 const unwrap = ({ data, error }) => { if (error) throw error; return data }
 
@@ -213,6 +214,31 @@ export async function setLeaderGamesHidden(ids, hidden) {
   const list = [...new Set((ids || []).map(Number).filter(Number.isFinite))]
   if (!list.length) return 0
   const { data, error } = await supabase.rpc('admin_set_leader_games_hidden', { p_ids: list, p_hidden: !!hidden })
+  if (error) throw error
+  return data
+}
+
+/* ---------------------------------------------------------------- Payout guard (sabalive migration 20261226120000_leader_game_guard; rules and words in lib/gameGuard.js)
+   The database pauses a Leader game's bets when it pays out too much; these three calls read its state, end a pause and change its settings. All three check the role themselves
+   (Master / Super Admin) and the errors are thrown as they come, so the card can tell "not on this database yet" (guardNotInstalled) from a refusal. */
+export async function getGameGuardStatus() {
+  const { data, error } = await supabase.rpc('admin_game_guard_status')
+  if (error) throw error
+  return normalizeGuardStatus(data)
+}
+
+/* Ends a pause now. true = the game was paused and now takes bets again, false = it was not paused (somebody was faster, or it ended by itself). */
+export async function resumeGuardedGame(gameType) {
+  const { data, error } = await supabase.rpc('admin_game_guard_resume', { p_game_type: String(gameType) })
+  if (error) throw error
+  return data === true
+}
+
+/* `args` = the eight p_* arguments (checkGuardForm builds them; null keeps a value). Always sends all eight names so exactly one function matches. */
+export async function saveGameGuard(args) {
+  const keys = ['p_enabled', 'p_enforce', 'p_window_minutes', 'p_min_bets', 'p_min_players', 'p_max_rtp_percent', 'p_max_wins', 'p_pause_minutes']
+  const body = Object.fromEntries(keys.map((k) => [k, args?.[k] ?? null]))
+  const { data, error } = await supabase.rpc('admin_set_game_guard', body)
   if (error) throw error
   return data
 }
