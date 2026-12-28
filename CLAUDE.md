@@ -74,8 +74,8 @@ Pure rules in `lib/panelRules.js` (tested in `panelRules.test.js`): `parsePrice`
 - **Room skin**: user page -> Bag card has **Assign item** and **Assign room skin** (same form, starts on Room skin).
 
 ## Levels and bans (2026-10-25)
-Levels (`pages/master/levels.jsx`, `lib/levels.js`, pure rules in `lib/levelRules.js`): every level takes exactly the XP typed (0 to 2,147,483,647), whatever the levels around it need; level 1 is 0; `saveTrackLevel` calls
-`admin_save_track_level_v3` (sabalive migration `20261025140000`) and falls back to v2, then v1, while it is missing. The drawer only shows a heads-up (never a block) when the number is outside its neighbours. Bans (`components/BanDialog.jsx`, `lib/bans.js`, pure rules in `lib/banRules.js`): 24 hours, 7 days,
+Levels (`pages/master/levels.jsx`, `lib/levels.js`, pure rules in `lib/levelRules.js`): every level takes exactly the XP typed (0 to 1,000,000,000,000 since 2026-12-28, a typo guard), whatever the levels around it need; level 1 is 0; `saveTrackLevel` calls
+`admin_save_track_level_v4` (sabalive migration `20261228100000`, bigint XP) and falls back to v3, v2, then v1, while it is missing. The drawer only shows a heads-up (never a block) when the number is outside its neighbours. Bans (`components/BanDialog.jsx`, `lib/bans.js`, pure rules in `lib/banRules.js`): 24 hours, 7 days,
 30 days, a custom date and time (browser time zone, sent as an ISO instant) or permanent, through `ban_user_v2` (`20261025120000`); the reason box is "Reason (shown to the user)": the user sees it, with the end
 time, when they try to sign in. Both fall back to the old functions (`lib/dbErrors.js` `isMissingFunction`) while the migrations are not on the project; 24 hour / custom bans need them. Ban ends
 are shown with their time.

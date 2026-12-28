@@ -6,15 +6,17 @@ const rows = [
   { level: 1, xp: 0 }, { level: 2, xp: 500 }, { level: 3, xp: 2000 }, { level: 4, xp: 4500 }, { level: 5, xp: 8000 },
 ]
 
-test('any whole number from 0 to the integer limit is accepted, whatever the other levels are', () => {
+test('any whole number from 0 to the limit is accepted, whatever the other levels are', () => {
   assert.deepEqual(checkXp(3, '5'), { xp: 5 })
   assert.deepEqual(checkXp(3, ' 123456 '), { xp: 123456 })
   assert.deepEqual(checkXp(3, 99999), { xp: 99999 })
   assert.deepEqual(checkXp(100, String(MAX_XP)), { xp: MAX_XP })
   assert.deepEqual(checkXp(2, '0'), { xp: 0 })
+  // the reported case (2026-12-28): level 80 above the old 32-bit limit
+  assert.deepEqual(checkXp(80, '2200000000'), { xp: 2200000000 })
 })
 
-test('what is refused: nothing typed, not a whole number, negative, past the integer limit', () => {
+test('what is refused: nothing typed, not a whole number, negative, past the limit', () => {
   assert.ok(checkXp(3, '').error)
   assert.ok(checkXp(3, '   ').error)
   assert.ok(checkXp(3, null).error)
@@ -22,7 +24,7 @@ test('what is refused: nothing typed, not a whole number, negative, past the int
   assert.ok(checkXp(3, '12.5').error)
   assert.ok(checkXp(3, '-4').error)
   assert.ok(checkXp(3, '1e6').error)
-  assert.match(checkXp(3, String(MAX_XP + 1)).error, /at most 2,147,483,647/)
+  assert.match(checkXp(3, String(MAX_XP + 1)).error, /at most 1,000,000,000,000/)
 })
 
 test('level 1 is the one fixed number: it always needs 0 XP', () => {

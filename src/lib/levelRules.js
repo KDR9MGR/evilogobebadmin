@@ -1,9 +1,10 @@
-/* Pure rules of the Levels page (no database here, so they are unit-tested). The database side is admin_save_track_level_v3 (sabalive migration
-   20261025140000): every level gets exactly the XP typed, with no relation to the level before or after it. A person is at the HIGHEST level whose XP they
+/* Pure rules of the Levels page (no database here, so they are unit-tested). The database side is admin_save_track_level_v4 (sabalive migration
+   20261228100000): every level gets exactly the XP typed, with no relation to the level before or after it. A person is at the HIGHEST level whose XP they
    have reached, so numbers that are out of order are allowed; the page only says so, it never blocks. */
 
-/* XP is stored as a 32-bit integer. */
-export const MAX_XP = 2147483647
+/* XP is stored as a 64-bit number (sabalive migration 20261228100000). The ceiling is only there to catch a mistyped extra digit or three; the
+   database refuses above the same number. */
+export const MAX_XP = 1000000000000
 
 const num = (n) => Number(n).toLocaleString('en-US')
 

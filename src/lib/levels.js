@@ -20,12 +20,14 @@ export async function listTrackLevels(track) {
   }))
 }
 
-/* Saves one level's XP and image: exactly the XP given, with no relation to the level before or after it (admin_save_track_level_v3, sabalive migration
-   20261025140000). On a project that does not have that migration yet it falls back to v2 (a level must stay below the next one), then to the first
-   version (strictly between its neighbours), so the page keeps working and the database's own refusal is what the person reads. */
+/* Saves one level's XP and image: exactly the XP given, with no relation to the level before or after it (admin_save_track_level_v4, sabalive migration
+   20261228100000; it takes numbers above 2,147,483,647). On a project that does not have that migration yet it falls back to v3 (the same, up to
+   2,147,483,647), then to v2 (a level must stay below the next one), then to the first version (strictly between its neighbours), so the page keeps
+   working and the database's own refusal is what the person reads. */
 export async function saveTrackLevel(track, { level, xp, image }) {
   const base = { p_track: track, p_level: Number(level), p_xp: Number(xp), p_image_url: image || null }
   const attempts = [
+    ['admin_save_track_level_v4', base],
     ['admin_save_track_level_v3', base],
     ['admin_save_track_level_v2', { ...base, p_shift: false }],
     ['admin_save_track_level', base],
